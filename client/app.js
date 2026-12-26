@@ -8,7 +8,7 @@ const table=(h,rows,which=-1)=>`<div class="scroll"><table><thead><tr>${h.map(x=
 const tiles=items=>`<div class="tiles">${items.map(([n,v])=>`<div><small>${n}</small><b>${v}</b></div>`).join('')}</div>`;
 const link=(url,txt)=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${txt}</a>`;
 const key='hengliang-paper-2027-v1';
-let db={v:1,lines:[],notes:[]},page=0,c={...defaults,slip:0},start=12,k=0,drawdown=false,span=12,all,r,acct,timer,locked=false;
+let db={v:1,lines:[],notes:[]},page=4,c={...defaults,slip:0},start=12,k=0,drawdown=false,span=12,all,r,acct,timer,locked=false;
 function validate(d){
  need(d&&d.v===1&&Array.isArray(d.notes)&&d.notes.every(n=>typeof n==='string'&&n.length<=3000),'备份不兼容');
  checkLog(d.lines);ledger(d.lines);return d
@@ -16,7 +16,7 @@ function validate(d){
 try{let s=localStorage.getItem(key);if(s)db=validate(JSON.parse(s))}catch(e){locked=true;$('alert').textContent='浏览器记录不能读取，已暂停写入，避免覆盖。可从备份恢复。'}
 function commit(d,restore=false){
  validate(d);need(restore||!locked,'旧记录异常，已暂停写入');
- if(!restore)need((localStorage.getItem(key)||JSON.stringify({v:1,lines:[],notes:[]}))===JSON.stringify(db),'另一页面已更新记录，请刷新后再试');
+ if(!restore||!locked)need((localStorage.getItem(key)||JSON.stringify({v:1,lines:[],notes:[]}))===JSON.stringify(db),'另一页面已更新记录，请刷新后再试');
  localStorage.setItem(key,JSON.stringify(d));db=d;locked=false;$('alert').textContent=''
 }
 function notify(s){clearTimeout(timer);$('toast').textContent=s;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,3500)}
@@ -55,16 +55,16 @@ function settings(){
 }
 function resetParams(){c={...defaults,slip:0};start=12;closeBox();go(0)}
 function selectK(i){k=i;render()}
-function go(i){page=i;render();window.scrollTo(0,0)}
-const nav=[...document.querySelectorAll('nav button')];nav.forEach((b,i)=>b.onclick=()=>go(i));
+function go(i){page=i;render();if(i===4)refreshMarket();window.scrollTo(0,0)}
+const nav=[...document.querySelectorAll('nav button')];nav.push(nav.shift());nav.forEach((b,i)=>b.onclick=()=>go(i));
 $('method').innerHTML=methods.map(([m],i)=>`<option value="${i}">${m}</option>`).join('');
 $('method').onchange=e=>selectK(+e.target.value);
 function render(){
  acct=ledger(db.lines);all=methods.map((_,i)=>run(base,c,i,start));r=all[k];
  nav.forEach((e,i)=>e.classList.toggle('active',page===i));
- $('method').value=k;$('title').textContent=['策略表现','可靠性检查','模拟账户','方法与数据'][page];
- $('period').textContent=page===2?'2027 年跟踪 · 规则已冻结 · 仅虚拟资金':page===3?'历史数据截至 2026-11 · 在本机保存':'理论回测  '+stamp(start)+' 至 2026-11  ·  '+fmt(c.money,0)+' 元';
- $('view').innerHTML=[home,stress,paper,notes][page]();if(!page)draw()
+ $('method').value=k;$('title').textContent=['策略表现','可靠性检查','模拟账户','方法与数据','今日观察'][page];$('method').hidden=page===4;
+ $('period').textContent=page===4?'日线实验 D1 · 仅模拟 10,000 元 · 不自动下单':page===2?'2027 年跟踪 · 规则已冻结 · 仅虚拟资金':page===3?'历史数据截至 2026-11 · 在本机保存':'理论回测  '+stamp(start)+' 至 2026-11  ·  '+fmt(c.money,0)+' 元';
+ $('view').innerHTML=[home,stress,paper,notes,dailyPage][page]();if(!page)draw()
 }
 function draw(){
  const el=$('plot');if(!el)return;
@@ -220,3 +220,5 @@ function question(){
 async function copyText(){const e=$('copy');e.select();try{await navigator.clipboard.writeText(e.value);closeBox();notify('已复制')}catch{$('err').textContent='文字已选中，可手动复制。'}}
 render()
 
+
+startWatch()

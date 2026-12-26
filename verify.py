@@ -1,7 +1,7 @@
 """Independent monthly portfolio reconstruction, using only Python standard library."""
 import json, math, statistics as st, subprocess
 from pathlib import Path
-funds=json.loads(Path('dist/data.js').read_text().split(';')[0].split('=',1)[1])
+funds=json.loads(Path('client/data.js').read_text().split(';')[0].split('=',1)[1])
 returns=[[x/100 for x in f['values']] for f in funds]
 def weights(t,method,window=6):
     x=[a[t-window-1:t-1] for a in returns]
@@ -36,7 +36,7 @@ def sim(method,start=12,step=3,window=6):
         peak=max(peak,v)
         out.append([v,v/peak-1,charge])
     return out
-js=Path('dist/data.js').read_text()+Path('dist/engine.js').read_text()+"""
+js=Path('client/data.js').read_text()+Path('client/engine.js').read_text()+"""
 for(let k=0;k<6;k++)for(let m of [3,6,9])for(let s of [1,3,6])for(let t of [12,48]){
  const rows=run(base,{...defaults,months:m,step:s},k,t).rows;
  console.log(JSON.stringify([k,m,s,t,rows.map(r=>[r.p,r.d,r.cost])]));

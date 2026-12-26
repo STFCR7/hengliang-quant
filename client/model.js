@@ -54,7 +54,7 @@ function advance(b,k,j,data,prior,line){
   const intended=goal.target[i]-b.q[i];if(side*intended<=0)continue;
   const quote=line.open[i],exec=side===1?Math.ceil(quote*1000*(1+rule.slip/10000))/1000:Math.floor(quote*1000*(1-rule.slip/10000))/1000;
   let qty=Math.abs(intended),gross=cent(qty*exec),cost=cent(fee(gross,rule));
-  if(side===1&&gross+cost>b.cash){
+  if(side===1&&cent(gross+cost)>b.cash){
    const available=roundLots([1], [exec],{...rule,money:b.cash}).items[0].qty;
    qty=Math.min(available,qty);gross=cent(qty*exec);cost=cent(fee(gross,rule))
   }

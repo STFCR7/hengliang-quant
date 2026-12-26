@@ -1,15 +1,16 @@
 // Pure render and state unit tests with small stubs. No browser or network is used.
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
-const html=fs.readFileSync('dist/index.html','utf8');
+const html=fs.readFileSync('client/index.html','utf8');
 const files=[...html.matchAll(/<script src="(.+?)"/g)].map(m=>m[1]);
-const src=files.map(n=>fs.readFileSync('dist/'+n,'utf8')).join('\n');
+const src=files.map(n=>fs.readFileSync('client/'+n,'utf8')).join('\n');
 const els=new Map(),storage=new Map();
 function stub(id){
  if(!els.has(id))els.set(id,{id,clientWidth:314,value:'',textContent:'',innerHTML:'',classList:{toggle(){}},setAttribute(){},showModal(){},close(){},scrollIntoView(){}});
  return els.get(id)
 }
-const deps={console,assert,window:{addEventListener(){},scrollTo(){}},document:{getElementById:stub,querySelectorAll:()=>[0,1,2,3].map(stub)},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},clearTimeout(){},setTimeout(){}};
+const deps={console,assert,window:{addEventListener(){},scrollTo(){}},document:{getElementById:stub,querySelectorAll:()=>[0,1,2,3,4].map(stub)},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},clearTimeout(){},setTimeout(){}};
 const test=String.raw`
+assert.match($('view').innerHTML,/9,398.88/);assert.match($('view').innerHTML,/暂停新判断/);go(0);
 assert.ok($('view').innerHTML.includes('13,411.40'));
 assert.ok($('plot').innerHTML.includes('<svg'));
 for(let j=0;j<6;j++){
