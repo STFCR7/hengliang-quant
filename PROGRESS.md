@@ -95,3 +95,11 @@ node forward-check.cjs 通过时间隔离、重复买入、缺日、除权暂停
 修复原首页始终按空仓展示、盘中估值延迟刷新、单源或留档失败仍展示新计划、零份记录计入笔数、备用报价被过早拒绝等问题。新计划只取已核实账户的持仓变化。两家报价均核对代码、日期、时间、开盘、前收与收盘。拒绝旧数据、空第二来源、重复或倒序日期、新版数据缩短或改写、开盘集合竞价开始后才补做前日判断。异常留原账户，遇断日、疑似除权停下复核。每次 POST 成功追加时在服务端保存公开行情推导的目标份额、现金、模拟流水、模型评分和到期结果，前端用相同代码核算。原 V7 首期只读，不回填新字段。既有季度 V1、日线 D1、逻辑回归 L1 规则及初始模型保持原样。决策一致性比对不是独立第三方审计。
 
 node scripts/embed.cjs、bash scripts/build.sh、node scripts/validate-artifact.mjs、node service-check.mjs 通过。Worker 测试以旧首期+合成后续五个交易日在内存验证，检查双源冲突、故障降级、拒绝重复入账、无重复买入、先结算后训练、篡改现金拒绝等。未将测试夹具写到线上。尚未在真实开市时段评估延迟。下一步固定 D1、每月首个交易日观察的低频对照、五等份持有、沪深300持有和双倍成本，不寻找最优参数。扩展 2019 年底起日线，现金分红和拆并分离，训练隔离，保留失败。
+
+## 阶段 09 · 2026-12-27 · 可恢复的数据检查点
+
+原站 https://market-notes-27zx8.idealstarfish17.chatgpt.site 。V8 部署成功，源 78968416c17f8eaf4681162b3cc4114cb68c3af6。GET /api/market 200，腾讯与新浪 5 只均已对上。POST /api/observe 回读 exists、count=1、last=2026-12-25。首期仅有观察，零成交。工作日 16:40 任务沿用，无需新建。不得接券商、付费或使用真金。先保存本版本，线上保持 V8。
+
+research/market.json 已保存 2019-12-02 至 2026-12-25 五只 ETF 共同的 1715 个交易日。数组每行按 codes 顺序存放日期、未复权开盘、未复权收盘、前复权收盘。scripts/history.py 记录腾讯日线的三段请求与 [分红来源示例](https://fundf10.eastmoney.com/fhsp_515300.html)，12-27 获取。重合日必须一致，五个代码每个交易日成交量正、价格在高低价之间、前后复权变化与已知分配及拆并核对。20 条 events 按除息日、序号、每份金额、发放日、登记日记录，含 6 条不可买入的国债分配。2022-08-29 开盘前 [510500 拆分](https://www.sse.com.cn/disclosure/fund/announcement/c/new/2022-08-23/510500_20220823_1_aMMa3ZNB.pdf) ×1.14539，2025-09-22 开盘前 [159934 合并](https://static.cninfo.com.cn/finalpage/2025-09-22/1224672814.PDF) ×0.948126035，登记日持仓转换向上取整。python3 scripts/history.py /tmp 通过，末 305 天与 V7 完全一致。腾讯前复权可能修订，长期试验仅用当时已发生的调整重建信号。
+
+恢复时先从本项目最新源打开 PROGRESS.md 和 research/market.json，不必重新取行情。node check.cjs、python3 verify.py、node ui-check.cjs、node daily-check.cjs、node forward-check.cjs、node scripts/embed.cjs、node service-check.mjs。待完成 2020-04-01 后多年度趋势、每月首日同规则、两种持有基准、成本加倍、滚动一年与模型分段检验，结果不许回写前瞻。
