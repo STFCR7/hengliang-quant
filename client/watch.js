@@ -16,15 +16,15 @@ function watchPanel(){
  let fresh=false;
  try{verifyFeed(feedRows);fresh=true}catch{}
  const rows=fresh?feedRows:quoteSnapshot,day=rows[0].bars.at(-1)[0],stats=observations(rows);
- const picks=stats.filter(a=>a.ok),before=fresh&&!m.watching,stamp=rows.map(x=>x.time).sort()[0];
- const msg=!fresh?'暂停新判断':m.watching?'盘中只观察':picks.length?'下次开盘观察':'本轮保持现金';
- const explanation=!fresh?(loading?'正在核对五只基金的日期和报价…':'行情未通过核对。下方只展示 12 月 25 日历史样本，不产生新计划。'):m.watching?'今天的日线还未确认。只显示上个交易日的趋势，等 15:10 后再评估。':picks.length?'若从空仓开始，按收盘价估算，次日跳空可能减少份额。已有模拟仓位不重复加仓。':'没有同时满足趋势和预算的基金，等待下一次收盘。';
+ const picks=stats.filter(a=>a.ok),before=fresh&&!m.watching&&dual,stamp=rows.map(x=>x.time).sort()[0];
+ const msg=!fresh?'暂停新判断':m.watching?'盘中只观察':!dual?'等待第二来源':picks.length?'下次开盘观察':'本轮保持现金';
+ const explanation=!fresh?(loading?'正在核对五只基金的日期和报价…':'行情未通过核对。下方只展示 12 月 25 日历史样本，不产生新计划。'):m.watching?'今天的日线还未确认。只显示上个交易日的趋势，等 15:10 后再评估。':!dual?'尚未核对两家报价，暂停新计划。':picks.length?'若从空仓开始，按收盘价估算，次日跳空可能减少份额。已有模拟仓位不重复加仓。':'没有同时满足趋势和预算的基金，等待下一次收盘。';
  return `<div class="grid"><article class="hero watchHead">
  <div class="row"><small>北京时间 · ${m.stage} · ${m.date}</small><button class="soft" onclick="refreshMarket()" ${loading?'disabled':''}>${loading?'核对中':'刷新行情'}</button></div>
  <div class="big">${msg}</div><p>${explanation}</p>
  ${before?`<div class="stats"><div><small>观察时间</small><b>${m.next.slice(5)} 开盘</b></div><div><small>符合条件</small><b>${picks.length} / 5</b></div><div><small>空仓试算后剩余</small><b>${money(10000-sum(picks.map(x=>x.total)))}</b></div></div>`:''}
  ${before?picks.map(a=>`<p class="candidate">${funds[a.i].name} · ${funds[a.i].code}　${a.q} 份<br><small>含模拟费用约 ${money(a.total)} · 仅作观察</small></p>`).join(''):''}
- <p class="muted sp">${fresh?'腾讯公开报价 · 最早时间 '+stamp.replace('T',' ')+' · 可能延迟':'离线历史快照 · 2026-12-25'}<br>${fresh?'页面可见时，交易时段约每分钟检查。':'请稍后重试，旧行情不会写入模拟账户。'}</p></article>
+ <p class="muted sp">${fresh?(dual?'腾讯与新浪开收盘一致':originLabel+'报价 · 未双源确认')+' · 最早时间 '+stamp.replace('T',' ')+' · 可能延迟':'离线历史快照 · 2026-12-25'}<br>${fresh?'页面可见时，交易时段约每分钟检查。':'请稍后重试，旧行情不会写入模拟账户。'}</p></article>
  <article><h2>先看这条规则亏过多少</h2><p class="muted sp">2026-01-05 至 12-25 · 1 万元逐日回放</p>
  <div class="big green">${money(trials[0].rows.at(-1)[1])}</div><p>亏损 ${money(10000-trials[0].rows.at(-1)[1])}，从高点最多跌了 ${pc(-trials[0].dd).slice(1)}。</p>
  <p class="warn">${trials[0].orders.length} 笔模拟买卖花了 ${fmt(trials[0].fees,0)} 元佣金。震荡时容易反复买卖，费用加倍后累计 ${pc(trials[3].ret)}。</p>
@@ -38,7 +38,7 @@ function watchPanel(){
  <p class="info">只用已收盘的数据。收盘价高于 20 日均线，20 日均线高于 60 日均线，且近 20 和 60 个交易日都上涨，才进入观察。若已持有而条件失效，按下一交易日开盘模拟退出。每只首次预算 2,000 元，按 100 份取整，买不起就留现金。</p></article>`
 }
 function dailyPage(){
- return `<section id="watch">${watchPanel()}</section><article id="d1tests"><h2>同样 1 万元，哪种方法亏得少？</h2><p class="muted sp">238 个交易日 · 全部用相同的开盘样本和整手限制</p>
+ return `<section id="watch">${watchPanel()}</section><section id="forward">${forwardPanel()}</section>${modelsPage()}<article id="d1tests"><h2>同样 1 万元，哪种方法亏得少？</h2><p class="muted sp">238 个交易日 · 全部用相同的开盘样本和整手限制</p>
  ${table(['历史模拟','扣费后','最大回撤','佣金','笔数'],trials.map((t,i)=>[['日线趋势 D1','五等份持有','持有沪深300','D1 成本加倍'][i],num(t.ret),pc(t.dd),money(t.fees),t.orders.length]))}
  <p class="warn">三种方法都亏损。趋势方案有时持有较多现金，少亏并不能证明择时有效。仅一段已看过的历史，不能预测收益。</p>
  <details><summary>计算口径与误差</summary><p class="sp">用腾讯公开日线，2025-09-22 起预热，前一日收盘定量，下一日按未复权开盘价加不利滑点估算，资金紧张时只减不增。单向万五、最低 5 元，滑点万一且向不利方向取整到 0.001 元。期末按收盘计价，不计清仓费。两组持有对照只在首日买入。</p>
@@ -65,9 +65,9 @@ async function refreshMarket(){
  try{
   const res=await fetch('/api/market',{cache:'no-store',signal:ctrl.signal});
   if(!res.ok)throw Error();
-  const x=await res.json();verifyFeed(x.data);feedRows=x.data;failed=false
- }catch{feedRows=null;failed=true}
- finally{checked=Date.now();clearTimeout(tm);loading=false;repaint()}
+  const x=await res.json();verifyFeed(x.data);feedRows=x.data;dual=x.cross===true;originLabel=x.source==='新浪'?'新浪':'腾讯';failed=false
+ }catch{feedRows=null;dual=false;failed=true}
+ finally{checked=Date.now();clearTimeout(tm);loading=false;repaint();observe()}
 }
 function startWatch(){
  if(typeof location==='undefined')return;
@@ -77,6 +77,6 @@ function startWatch(){
   if(page!==4||document.hidden)return;
   const m=marketTime();let valid=false;
   try{verifyFeed(feedRows);valid=true}catch{}
-  if(!valid||m.active||Date.now()-checked>=900000)refreshMarket();else repaint()
+  if(!valid||m.active||!dual||Date.now()-checked>=900000)refreshMarket();else repaint()
  },60000)
 }

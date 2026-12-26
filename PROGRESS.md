@@ -77,3 +77,13 @@ node check.cjs、python3 verify.py、node ui-check.cjs、node daily-check.cjs �
 ## 阶段 06 · 2026-12-27 托管端诊断
 
 V5 私有部署成功，首次线上 /api/market 返回 503，预览可用。增加同源行情里的报价字段作为批量接口失败的备用来源，保留时间与连续性校验，提供不含凭据的故障原因。仅使用官方公开字段。已通过 ESM 构建，下一步复核线上日期与延迟。
+
+## 阶段 07 · 2026-12-27 · 双源、前瞻模拟、滚动学习
+
+V6 托管行情返回 200。参照 [AKShare ETF](https://github.com/akfamily/akshare/blob/main/akshare/fund/fund_etf_em.py)、[easyquotation](https://github.com/shidenggui/easyquotation)、[Ashare](https://github.com/mpquant/Ashare) 自行实现 Worker 固定数据源适配，无需账户或外部 Python 进程。12-27 实测腾讯及 [新浪](https://hq.sinajs.cn/list=sh510350,sh510500,sh515300,sz159934,sh511260) 五只 12-25 开盘和收盘一致，东方财富批量请求 502 未采用。双源仍可能共享上游。盘中只作参考，收盘不一致或缺失不新增计划。复权日线仍只取腾讯。
+
+私有 R2 仅保存服务端生成的公开行情证据 JSON。POST /api/observe 需 X-Research 值 D1，无请求体，只获取最新已结束日，双源核对，原子追加，不接收外部自选价格或时间。GET 同一路径回读 count、last、records，已存在不重复。服务访问按平台授权，仅向本项目私有域名发送专用服务请求头，禁止输出、保存或转发凭据。定期留档建议沪深交易日收盘后，北京 16:40。失败可重试，若跨过后续交易日不伪造补单。首次存储仅有信号，无交易。client/forward.js 固定 D1-L1-v1 由连续证据重放，下一期收盘后用开盘价估算，前收异常和断日暂停。无个人账户数据。季度记录仍留在浏览器。参考 [vn.py 仿真](https://github.com/vnpy/vnpy_paperaccount)，不调用真实交易功能。
+
+参考 [TimeSeriesSplit](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html) 的顺序验证。模型 L1 以每五个交易日一组、前 24 组预热、扩展窗口拟合 60 步 L2 逻辑回归，含截距、方向与均线等。预测下期开盘到第 5 日收盘的模拟净盈亏是否为正。历史可用样本 188，2026-07-06 到 12-22 逐步验证 92 次，其中打分至少 0.5 的 15 次仅 2 次盈利，合计 -513.70 元。日线趋势、短跌长涨、模型三票取二 4 次 3 盈，合计 -19.20，无条件参与 -1516.62。各笔独立 2000 元上限，非账户业绩。保存失败结果，不据此调参。前瞻每满五个连续交易日才加入新标签，历史预测不回写。现有样本少、相关性强，规则对照与 L1 都不能当预测承诺。
+
+node forward-check.cjs 通过时间隔离、重复买入、缺日、除权暂停和新增样本测试，使用合成测试夹具，不写入账户。node daily-check.cjs、node ui-check.cjs 与 ESM 构建通过。后续复查真实盘中延迟、异常复权、分红资格与逐日成交限制，扩展多年行情及不同市场周期，检验模型漂移和稳定性。
