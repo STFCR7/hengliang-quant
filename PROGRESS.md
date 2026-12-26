@@ -37,3 +37,7 @@
 - [上交所交易规则问答](https://www.sse.com.cn/assortment/fund/etf/question/)
 - [等权对照研究](https://doi.org/10.1093/acprof:oso/9780199744282.003.0034)、[趋势研究](https://www.aqr.com/Insights/Research/Journal-Article/Time-Series-Momentum)、[中国市场因子](https://www.nber.org/papers/w24458)、[回测过拟合](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2326253)
 - [Qlib](https://github.com/microsoft/qlib)、[RQAlpha](https://github.com/ricequant/rqalpha)、[AKShare](https://github.com/akfamily/akshare)、[TradingAgents-CN](https://github.com/hsliuping/TradingAgents-CN)。目前仅调研，未集成。
+
+## 阶段 02 · 计算交叉检查
+
+运行 python3 verify.py。独立按合成份额和单位净值复算，使用二分法求带上限的权重。108 组路径（6 方案 × 3 窗口 × 3 频率 × 2 起点）共 5,724 个月的资产、回撤和估算费用逐项吻合。两种实现共享原始月表和成本假设，不能据此确认成交或盈利。dist/data.js 新增五份 2025 年报第 3.1 节及 2023—2025 年净值增长率，用作外部对照。工银 2024 年月表复合约 17.48%，年报 17.98%，不强行平滑，继续查明来源口径。保留原始数据并标示差额。
