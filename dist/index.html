@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A股练习本</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#152538;font:16px/1.55 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}main{max-width:990px;margin:auto;padding:24px 20px 50px}header,nav,.row,.legend{display:flex;align-items:center;justify-content:space-between;gap:10px}header strong{font-size:1.25rem}header svg{vertical-align:middle;margin-right:10px}small,.muted,footer{font-size:.875rem;color:#56687a}nav{margin:22px 0 18px;border-bottom:1px solid #d5dee6;justify-content:flex-start;gap:26px}button,input,textarea{font:inherit;color:inherit;border-radius:10px;border:1px solid #cad5de;background:white;padding:10px 13px;min-width:0}button{cursor:pointer;font-weight:600}button:hover{filter:brightness(.95)}nav button{padding:9px 2px 12px;border:0;border-radius:0;background:none;color:#54677a;border-bottom:3px solid transparent}nav .on{color:#00685f;border-color:#008275}h1,h2,p{margin:0}h1{font-size:1.5rem}h2{font-size:1.15rem}article,.panel{padding:24px;background:white;border:1px solid #dee6ec;border-radius:19px;margin-bottom:16px}.hero{background:#112c40;color:white;border:0;display:grid;grid-template-columns:1fr 170px;align-items:center;gap:20px;padding:28px 32px}.hero small{color:#ccdae6}.big{font-size:clamp(1.8rem,5vw,2.7rem);letter-spacing:-.04em;font-weight:650;line-height:1.3;margin:4px 0 10px}.donut{width:154px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#395568;margin:auto}.donut div{width:78%;aspect-ratio:1;background:#112c40;display:grid;place-content:center;text-align:center;border-radius:50%}.donut b{font-size:1.4rem;color:#aaf1ce}.legend{justify-content:flex-start;flex-wrap:wrap;gap:6px 20px;font-size:.9rem}.legend span:before{content:'';display:inline-block;background:#aaf1ce;width:9px;height:9px;border-radius:3px;margin-right:6px}.legend span+span:before{background:#638297}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.field{display:grid;gap:12px;grid-template-columns:1fr 1fr}label{display:block;font-size:.9rem;color:#45596b;margin-top:12px}input,textarea{display:block;width:100%;margin-top:6px;font-size:1rem;color:#142839}textarea{resize:vertical}input[type=range]{accent-color:#008275;padding:0;margin:12px 0 3px;height:24px}input:focus,textarea:focus{outline:2px solid #11968a}button.primary{background:#006c61;border-color:#006c61;color:white;width:100%;margin-top:16px;padding:12px}button.light,.badge{font-size:.875rem;background:#e1f4ee;color:#006459;border:0;padding:7px 12px;border-radius:9px}.badge{display:inline-block;padding:4px 10px;white-space:nowrap}.info{background:#eef6fa;border-radius:12px;padding:14px 16px;margin-top:16px}.info b{font-size:1.15rem}.info p,.sp{margin-top:9px}.loss{color:#00735c}.gain{color:#ba4234}.compact{font-size:.9rem}.rule{border-top:1px solid #dce5eb;margin:19px 0 14px}.spread{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.spread button{flex:1;font-size:.9rem;padding:9px 6px}.spread button.on{background:#dff5ef;color:#005649;border-color:#088572}summary{cursor:pointer;font-weight:600}details{margin-top:16px}a{color:#036761;text-underline-offset:3px}.entry{overflow-wrap:anywhere}.entry p{white-space:pre-wrap}.bar{height:15px;background:#eef2f6;border-radius:5px;margin:7px 0 16px;overflow:hidden}.bar i{display:block;background:#008575;height:100%;border-radius:5px;transition:width .2s}#bar2{background:#5676b4}#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#122f40;padding:12px 20px;border-radius:12px;color:white;width:max-content;max-width:92%;z-index:10}dialog{border:0;padding:24px;border-radius:18px;width:min(92%,440px);color:inherit}dialog::backdrop{background:#10253788}.warn{color:#963b16}footer{margin:12px 0}button:disabled{opacity:.5;cursor:default}
+@media(max-width:700px){main{padding:18px 13px 40px}.grid{display:block}.hero{padding:20px 16px;grid-template-columns:1fr 96px;gap:6px}.donut{width:96px}.donut b{font-size:1.13rem}.legend{display:grid;gap:0}.hero small{font-size:.81rem}nav{justify-content:space-between;gap:0;margin-top:13px}article{padding:18px 16px}header small{font-size:.8rem}.big{font-size:1.75rem}header strong{font-size:1.1rem}.field{gap:9px}button{padding:10px}nav button{font-size:.95rem}input{padding:10px 8px}}
+</style>
+<main>
+<header><strong><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#006c61"/><path stroke="#bcf3d3" stroke-width="3.5" d="M9 25V15m8 10V8m8 17V12"/></svg>A股练习本</strong><small>虚拟资金 · 手动更新</small></header>
+<nav><button class="on">仓位练习</button><button>公司对比</button><button>模拟账户</button><button>复盘本</button></nav>
+<div id="warning" class="warn"></div>
+<section>
+<article class="hero"><div><small>假设变动后的总资产（元）</small><div class="big" id="value"></div><div class="legend"><span id="invest"></span><span id="remain"></span></div></div><div class="donut" id="ring"><div><small>初始仓位</small><b id="ratio"></b></div></div></article>
+<div class="grid"><article>
+<div class="row"><h2>同一只股票，买多少？</h2><span class="badge">虚构示例</span></div>
+<p class="muted sp">本金 10,000 元，每股 10 元。拖动滑块试试。</p>
+<label class="row" for="qty">买入股数<b id="qtyText"></b></label><input type="range" id="qty" min="0" max="1000" step="100" value="200"><div class="row muted"><span>0 股</span><span>1,000 股</span></div>
+<label class="row" for="move">假设股价累计涨跌<b id="moveText"></b></label><input type="range" min="-50" max="50" id="move" value="-10"><div class="row muted"><span>−50%</span><span>+50%</span></div>
+<div class="info" aria-live="polite"><div class="row">账户盈亏<b id="pnl"></b></div><div class="row sp">账户收益率<b id="rate"></b></div></div>
+</article>
+<article><small>第一课 · 仓位</small><h2 class="sp">股价跌了 10%，你的钱也少了 10% 吗？</h2><p class="sp">仓位就是投入股票的钱占总资产的比例。剩下的现金不随股价变化。</p>
+<div class="info"><p id="explain" style="margin:0"></p></div><div class="spread"><button id="part">买 200 股</button><button id="full">买 1,000 股</button></div><p class="muted sp">两个按钮都会把股价变动设为 −10%。此处不计税费和分红，试算不影响模拟账户。</p><button class="primary" onclick="go(1)">学习怎么看公司</button>
+</article></div>
+</section>
+<section hidden>
+<article><small>工程机械 · 2025 年报案例</small><h1 class="sp">卖得更多，就赚得更多吗？</h1><p class="muted sp">点选指标，对比两家公司的历史业绩。金额单位为亿元。</p>
+<div class="spread" id="metrics"><button>营业收入</button><button>归母净利润</button><button>经营现金流</button></div><div class="rule"></div>
+<div class="row">徐工机械 <b id="xcmg"></b></div><div class="bar"><i id="bar1"></i></div><div class="row">三一重工 <b id="sany"></b></div><div class="bar"><i id="bar2"></i></div>
+<div class="info" id="lesson"></div>
+<p class="muted sp">数据取自 <a href="https://static.cninfo.com.cn/finalpage/2026-04-29/1225240627.PDF#page=7" target="_blank" rel="noopener">徐工机械年报</a> 和 <a href="https://static.cninfo.com.cn/finalpage/2026-03-30/1225064817.PDF#page=7" target="_blank" rel="noopener">三一重工年报</a>，均按亿元四舍五入。这里只比较历史经营数据，尚未评估当前股价。</p></article>
+<article><h2>如果只能接着研究一家</h2><div class="spread" id="picks"><button>徐工机械</button><button>三一重工</button><button>暂时都看</button></div>
+<label>你想核实什么？<textarea rows="2" id="question" placeholder="比如，三一的利润为什么更高？下一年还能维持吗？"></textarea></label>
+<button class="primary" id="saveFocus">保存研究问题</button><p class="muted sp">保存后可在复盘本中复制给我，继续核查财报。</p></article>
+</section>
+<section hidden>
+<article class="hero"><div><small>模拟总资产（元）</small><div class="big" id="equity"></div><div class="legend"><span id="market"></span><span id="cash"></span></div></div><div><small>累计收益率</small><h2 id="ret"></h2><small id="net"></small></div></article>
+<div id="positions"></div>
+<article><h2>记录一笔模拟买入</h2><p class="muted sp">初始资金 10,000 元。手填价格，每笔独立记录，卖出时整笔结算。仅演示普通主板股票买入数量。</p>
+<form id="buy"><div class="field"><label>股票名称或代码<input id="name" required maxlength="32" placeholder="如 模拟机械"></label><label>买入日期<input id="day" type="date" required></label></div>
+<div class="field"><label>每股买入价（元）<input id="price" required type="number" inputmode="decimal" min=".01" step=".01" placeholder="如 10"></label><label>股数（100 的倍数）<input id="shares" type="number" required min="100" step="100" inputmode="numeric" value="100"></label></div>
+<div class="field"><label>买入总费用（元）<input id="fee" type="number" min="0" step=".01" inputmode="decimal" value="0" required></label><label>提醒复查价（选填）<input id="watch" type="number" min=".01" step=".01" inputmode="decimal" placeholder="跌至该价时提示"></label></div>
+<label>为什么买？什么情况说明判断错了？<textarea id="why" required maxlength="800" rows="2" placeholder="例如，我想验证利润增长能否持续。如果下一期利润下降，就重新研究。"></textarea></label><div id="cost" class="info"></div><button class="primary">记入模拟账户</button></form>
+<p class="muted sp">仅做手动记账，不连券商，不校验休市日、成交可能性或公司分红送转。费用默认 0，按填入金额计入。仅在手动更新后检查复查价。</p></article></section>
+<section hidden>
+<article><div class="row"><h2>研究与复盘</h2><button class="light" id="copy">复制给 AI</button></div><div id="focus" class="entry sp"></div><p class="muted sp">复制研究问题、模拟持仓与已完成记录，再粘贴到聊天里。内容不会自动发送。</p><textarea hidden id="fallback" readonly rows="5" style="display:none"></textarea></article>
+<div id="closed"></div>
+</section>
+<footer>仅作学习练习。数据只保存在当前浏览器，清除网站数据会丢失记录。重要记录请通过复盘本复制备份。</footer>
+<dialog id="dlg"><form id="trade"><h2 id="heading"></h2><label>日期<input id="when" type="date" required></label><label id="priceLabel">每股价格（元）</label><input id="last" type="number" required min=".01" step=".01" inputmode="decimal" aria-labelledby="priceLabel">
+<div id="settle"><label>卖出总费用（元）<input id="outFee" type="number" min="0" step=".01" value="0" inputmode="decimal"></label><label>复盘感想<textarea id="thought" rows="3" placeholder="结果符合预想吗？下次怎么做？"></textarea></label><label>同期沪深300涨跌幅（%，选填）<input id="bench" type="number" step=".01" min="-100" placeholder="例如 −2.5"></label></div>
+<div class="spread"><button type="button" onclick="$('dlg').close()">取消</button><button class="light" id="ok">确认</button></div></form></dialog>
+<div hidden id="toast" role="status"></div></main>
+<script src="app.js"></script></html>
