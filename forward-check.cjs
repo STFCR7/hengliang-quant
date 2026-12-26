@@ -1,5 +1,5 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
-const src=['data','engine','model','calendar','history','daily','learning','forward','watch'].map(x=>fs.readFileSync('client/'+x+'.js','utf8')).join('\n');
+const src=['data','engine','model','calendar','history','daily','learning','paper-core','forward','watch'].map(x=>fs.readFileSync('client/'+x+'.js','utf8')).join('\n');
 vm.runInNewContext(src+'\n'+String.raw`
 assert.equal(learning.n,188);
 assert.equal(learning.out.length,92);

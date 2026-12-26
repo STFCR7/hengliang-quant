@@ -12,26 +12,24 @@ function observations(rows){
  })
 }
 function watchPanel(){
- const m=marketTime();
- let fresh=false;
- try{verifyFeed(feedRows);fresh=true}catch{}
+ const {f,m,fresh,reason,ready,changes,cash}=gate();
  const rows=fresh?feedRows:quoteSnapshot,day=rows[0].bars.at(-1)[0],stats=observations(rows);
- const picks=stats.filter(a=>a.ok),before=fresh&&!m.watching&&dual,stamp=rows.map(x=>x.time).sort()[0];
- const msg=!fresh?'暂停新判断':m.watching?'盘中只观察':!dual?'等待第二来源':picks.length?'下次开盘观察':'本轮保持现金';
- const explanation=!fresh?(loading?'正在核对五只基金的日期和报价…':'行情未通过核对。下方只展示 12 月 25 日历史样本，不产生新计划。'):m.watching?'今天的日线还未确认。只显示上个交易日的趋势，等 15:10 后再评估。':!dual?'尚未核对两家报价，暂停新计划。':picks.length?'若从空仓开始，按收盘价估算，次日跳空可能减少份额。已有模拟仓位不重复加仓。':'没有同时满足趋势和预算的基金，等待下一次收盘。';
+ const stamp=rows.map(x=>x.time).sort()[0];
+ const msg=reason?'暂停新判断':m.watching?'盘中只观察':changes.length?'下次模拟计划':f.q.some(q=>q)?'维持现有持仓':'本轮保持现金';
+ const explanation=reason?reason+'。'+(fresh?'等待复核后再显示计划。':'下方仅展示历史快照。'):m.watching?'等待 15:10 后核对收盘。盘中涨跌不会触发临时买卖。':changes.length?'按已保存的持仓和收盘价估算，开盘价格变化可能减少份额。':'本轮没有新增模拟交易，等待下一次收盘。';
  return `<div class="grid"><article class="hero watchHead">
  <div class="row"><small>北京时间 · ${m.stage} · ${m.date}</small><button class="soft" onclick="refreshMarket()" ${loading?'disabled':''}>${loading?'核对中':'刷新行情'}</button></div>
  <div class="big">${msg}</div><p>${explanation}</p>
- ${before?`<div class="stats"><div><small>观察时间</small><b>${m.next.slice(5)} 开盘</b></div><div><small>符合条件</small><b>${picks.length} / 5</b></div><div><small>空仓试算后剩余</small><b>${money(10000-sum(picks.map(x=>x.total)))}</b></div></div>`:''}
- ${before?picks.map(a=>`<p class="candidate">${funds[a.i].name} · ${funds[a.i].code}　${a.q} 份<br><small>含模拟费用约 ${money(a.total)} · 仅作观察</small></p>`).join(''):''}
- <p class="muted sp">${fresh?(dual?'腾讯与新浪开收盘一致':originLabel+'报价 · 未双源确认')+' · 最早时间 '+stamp.replace('T',' ')+' · 可能延迟':'离线历史快照 · 2026-12-25'}<br>${fresh?'页面可见时，交易时段约每分钟检查。':'请稍后重试，旧行情不会写入模拟账户。'}</p></article>
+ ${ready?`<div class="stats"><div><small>观察时间</small><b>${m.next.slice(5)} 开盘</b></div><div><small>持仓变化</small><b>${changes.length} 项</b></div><div><small>预计剩余现金</small><b>${money(cash)}</b></div></div>`:''}
+ ${changes.map(({i,change,size,impact})=>`<p class="candidate">${funds[i].name} · ${funds[i].code}　模拟${change>0?'买入':'卖出'} ${Math.abs(size)} 份<br><small>${change>0?'含佣金支出':'扣佣金收回'}约 ${money(Math.abs(impact))} · 尚未成交</small></p>`).join('')}
+ <p class="muted sp">${fresh?(dual?'腾讯与新浪开收盘一致':originLabel+'报价 · 未双源确认')+' · '+stamp.replace('T',' ')+' · 可能延迟':'历史快照 · 2026-12-25'}<br>${fresh?'今日页可见时，交易时段约每分钟检查。':'旧行情不会写入模拟账户。'}</p></article>
  <article><h2>先看这条规则亏过多少</h2><p class="muted sp">2026-01-05 至 12-25 · 1 万元逐日回放</p>
  <div class="big green">${money(trials[0].rows.at(-1)[1])}</div><p>亏损 ${money(10000-trials[0].rows.at(-1)[1])}，从高点最多跌了 ${pc(-trials[0].dd).slice(1)}。</p>
  <p class="warn">${trials[0].orders.length} 笔模拟买卖花了 ${fmt(trials[0].fees,0)} 元佣金。震荡时容易反复买卖，费用加倍后累计 ${pc(trials[3].ret)}。</p>
  <p class="muted sp">仅做实验，不作为买卖指令。原来的季度模拟账户保持独立，不会跟着日线变化。</p><div class="actions"><button class="soft" onclick="go(2)">查看季度模拟</button><button onclick="document.getElementById('d1tests').scrollIntoView()">看对照结果</button></div></article></div>
  <article><div class="row"><h2>五只 ETF 逐只看</h2><span class="tag">${fresh?(m.watching?'盘中参考':'收盘参考'):'历史样本'}</span></div>
  <p class="muted sp">趋势截至 ${day} 收盘 · 均线和涨幅使用前复权价，预算使用报价。点开查看条件。</p>
- ${stats.map(a=>`<details class="watchRow"><summary><span>${dotIcon(a.i)}${funds[a.i].name}<small>${funds[a.i].code}</small></span><span>${fmt(a.price,3)}<small>${fresh?num(a.price/a.prev-1):'元 / 份'}</small></span><span class="${a.ok?'tag':''}">${!a.q?'预算不足':a.ok?'符合条件':'未通过'}</span></summary>
+ ${stats.map(a=>`<details class="watchRow"><summary><span>${dotIcon(a.i)}${funds[a.i].name}<small>${funds[a.i].code}</small></span><span>${fmt(a.price,3)}<small>${fresh?num(a.price/a.prev-1):'元 / 份'}</small></span><span class="${a.ok?'tag':''}">${!a.q?'预算不足':!ready?'仅参考':a.ok?'趋势通过':'未通过'}</span></summary>
  <p class="sp">${a.reason}。${fresh?'报价时间 '+a.time.replace('T',' '):''}</p>
  <p class="muted sp">20 日涨幅 ${num(a.d20)}　60 日涨幅 ${num(a.d60)}<br>前复权收盘 ${fmt(a.p,3)}　20 日均线 ${fmt(a.fast,4)}　60 日均线 ${fmt(a.slow,4)}</p>
  <p class="muted sp">${link('https://gu.qq.com/'+codes[a.i],'核对行情 ↗')}　${link(funds[a.i].url,'核对月度数据 ↗')}</p></details>`).join('')}
@@ -56,7 +54,10 @@ function repaint(){
  if(page!==4)return;
  const opened=[...document.querySelectorAll('#watch details')].map(e=>e.open);
  $('watch').innerHTML=watchPanel();
- document.querySelectorAll('#watch details').forEach((e,i)=>e.open=!!opened[i])
+ document.querySelectorAll('#watch details').forEach((e,i)=>e.open=!!opened[i]);
+ const active=[...document.querySelectorAll('#forward details')].map(e=>e.open);
+ $('forward').innerHTML=forwardPanel();
+ document.querySelectorAll('#forward details').forEach((e,i)=>e.open=!!active[i])
 }
 async function refreshMarket(){
  if(loading||typeof fetch!=='function'||typeof location==='undefined'||document.hidden)return;
@@ -65,7 +66,7 @@ async function refreshMarket(){
  try{
   const res=await fetch('/api/market',{cache:'no-store',signal:ctrl.signal});
   if(!res.ok)throw Error();
-  const x=await res.json();verifyFeed(x.data);feedRows=x.data;dual=x.cross===true;originLabel=x.source==='新浪'?'新浪':'腾讯';failed=false
+  const x=await res.json();verifyFeed(x.data);feedRows=x.data;dual=x.cross===true&&dualConfirmed(x.data,x.second);originLabel=x.source==='新浪'?'新浪':'腾讯';failed=false
  }catch{feedRows=null;dual=false;failed=true}
  finally{checked=Date.now();clearTimeout(tm);loading=false;repaint();observe()}
 }
@@ -77,6 +78,6 @@ function startWatch(){
   if(page!==4||document.hidden)return;
   const m=marketTime();let valid=false;
   try{verifyFeed(feedRows);valid=true}catch{}
-  if(!valid||m.active||!dual||Date.now()-checked>=900000)refreshMarket();else repaint()
+  if(!valid||m.active||(!dual&&!m.watching)||Date.now()-checked>=900000)refreshMarket();else {repaint();observe()}
  },60000)
 }

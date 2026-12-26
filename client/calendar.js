@@ -25,7 +25,7 @@ function verifyFeed(data,t=Date.now()){
  if(!clock.close||!clock.next||!Array.isArray(data)||data.length!==5)fail();
  data.forEach(({code,time,price,prev,bars},i)=>{
   const p=x=>Number.isFinite(x)&&x>0&&x<10000;
-  if(code!==codes[i]||!p(price)||!p(prev)||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d$/.test(time)||time.slice(0,10)!==clock.quote)fail();
+  if(typeof time!=="string"||code!==codes[i]||!p(price)||!p(prev)||!/^\d{4}-\d\d-\d\dT(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(time)||time.slice(0,10)!==clock.quote)fail();
   const stamp=Date.parse(time+'+08:00'),h=time.slice(11,16);
   if(!Number.isFinite(stamp)||stamp>t+30000||(!clock.watching&&h<'15:00'))fail();
   if(clock.watching&&(h<'09:30'||(clock.m>=900?h<'14:57':clock.active?t-stamp>180000:h<'11:27')))fail();
@@ -36,7 +36,27 @@ function verifyFeed(data,t=Date.now()){
    if(day!==expected||!p(v))fail();
    expected=adjacent(day,-1)
   }
-  if(Math.abs(bars[60][1]-(clock.watching?prev:price))>.0011)fail()
+  if(Math.abs(bars[60][1]-(clock.watching?prev:price))>.00001)fail()
  });
  return clock
 }
+
+function dualConfirmed(data,second,t=Date.now()){
+ const clock=verifyFeed(data,t);
+ if(clock.watching||!Array.isArray(second)||second.length!==codes.length)return false;
+ const ticks=x=>Number.isFinite(x)&&x>0&&x<10000&&Math.abs(x*1000-Math.round(x*1000))<1e-6;
+ return codes.every((code,i)=>{
+  const a=second[i],b=data[i];
+  return a&&a.code===code&&ticks(a.open)&&ticks(a.price)&&ticks(a.prev)&&
+   a.open===b.open&&a.price===b.price&&a.prev===b.prev&&
+   typeof a.time==='string'&&a.time.slice(0,10)===clock.close&&
+   /^T(1[5-9]|2[0-3]):[0-5]\d:[0-5]\d$/.test(a.time.slice(10))&&Date.parse(a.time+'+08:00')<=t+30000
+ })
+}
+function verifyRecord(r){
+ if(!Number.isSafeInteger(r.savedAt))throw Error('缺少留档时间');
+ const clock=verifyFeed(r.data,r.savedAt);
+ if(clock.watching||clock.date===clock.next&&clock.m>=555||r.day!==clock.close||r.next!==clock.next||
+   r.version!=='D1-L1-v1'||!dualConfirmed(r.data,r.second,r.savedAt))throw Error('双源记录核对失败')
+}
+

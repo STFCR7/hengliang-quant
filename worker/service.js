@@ -15,37 +15,34 @@ async function pull(url){
   return await r.text()
  }finally{clearTimeout(tm)}
 }
+function getTencentFields(raw,block,code){
+ const marker='v_'+code+'="';
+ const fields=raw.includes(marker)?raw.split(marker)[1].split('"')[0].split('~'):block.qt?.[code];
+ if(!fields||fields[2]!==code.slice(2)||!/^\d{14}$/.test(fields[30]))return null;
+ return {code,time:fields[30].replace(/^(....)(..)(..)(..)(..)(..)$/, '$1-$2-$3T$4:$5:$6'),
+   open:+fields[5],price:+fields[3],prev:+fields[4]}
+}
 let latest=null;
 async function feed(){
  if(latest&&Date.now()-latest.at<35000){
   try{verifyFeed(latest.data);return latest}catch{}
  }
  const [raw,sina,...lines]=await Promise.all([pull(quotesURL).catch(()=>''),pull(sinaURL).then(parseSina).catch(()=>null),...codes.map(c=>pull(seriesURL(c)))]);
- const blocks=lines.map((v,i)=>JSON.parse(v).data[codes[i]]);
- const clock=marketTime();
- const data=codes.map((code,i)=>{
-  const fields=raw.includes('v_'+code+'=')?raw.split('v_'+code+'="')[1].split('"')[0].split('~'):blocks[i].qt[code];
-  const stamp=fields[30];
-  if(fields[2]!==code.slice(2)||!/^\d{14}$/.test(stamp))throw Error('schema');
-  const time=stamp.replace(/^(....)(..)(..)(..)(..)(..)$/, '$1-$2-$3T$4:$5:$6');
-  const block=blocks[i];
-  const bars=block.qfqday;
-  if(!Array.isArray(bars)||bars.at(-1)[0]>clock.date)throw Error('adjusted data unavailable');
-  if(time.slice(0,10)!==clock.quote||!bars.some(a=>a[0]===clock.close))throw Error('date '+time.slice(0,10)+' '+bars.at(-1)[0]);
-  return {code,time,open:+fields[5],price:+fields[3],prev:+fields[4],bars:bars.filter(a=>a[0]<=clock.close).slice(-61).map(a=>[a[0],+a[2]])}
+ const blocks=lines.map((v,i)=>JSON.parse(v).data[codes[i]]),clock=marketTime();
+ const bars=blocks.map(b=>{
+  const prices=b.qfqday;
+  if(!Array.isArray(prices)||!prices.length||prices.at(-1)[0]>clock.date)throw Error('adjusted data unavailable');
+  return prices.filter(a=>a[0]<=clock.close).slice(-61).map(a=>[a[0],+a[2]])
  });
- let source='腾讯',cross=false;
+ const join=quotes=>quotes.map((x,i)=>({...x,bars:bars[i]}));
+ let data=join(codes.map((code,i)=>getTencentFields(raw,blocks[i],code))),source='腾讯',cross=false;
  try{verifyFeed(data)}catch(e){
   if(!sina)throw e;
-  data.forEach((x,i)=>Object.assign(x,sina[i]));
-  verifyFeed(data);source='新浪'
+  data=join(sina);verifyFeed(data);source='新浪'
  }
  if(source==='腾讯'&&sina&&!clock.watching){
-  const valid=sina.every(x=>x.time.slice(0,10)===clock.close&&x.time.slice(11,16)>='15:00'&&Date.parse(x.time+'+08:00')<=Date.now()+30000);
-  if(valid){
-   if(!data.every((x,i)=>x.price===sina[i].price&&x.open===sina[i].open))throw Error('source conflict');
-   cross=true
-  }
+  cross=dualConfirmed(data,sina);
+  if(!cross&&sina.every(x=>x.time.startsWith(clock.close+'T')&&x.time.slice(11,16)>='15:00'))throw Error('source conflict')
  }
  latest={at:Date.now(),data,source,cross,second:cross?sina:null};
  return latest
@@ -63,13 +60,13 @@ export default {
   if(path==='/api/market'){
    try{return Response.json(await feed(),{headers})}
    catch(e){
-    const cause=/^(HTTP |date |schema|adjusted data unavailable|数据缺失)/.test(e.message)?String(e.message).slice(0,70):'source unavailable';
+    const cause=/^(HTTP |source conflict|date |schema|adjusted data unavailable|数据缺失)/.test(e.message)?String(e.message).slice(0,70):'source unavailable';
     console.error('quotes',cause,marketTime().date);
     return Response.json({unavailable:true,cause,clock:marketTime().date},{status:503,headers})}
   }
   const file=path==='/'?'index.html':path.slice(1);
   if(!Object.hasOwn(assets,file))return new Response(null,{status:404,headers});
-  const type=file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html';
+  const type=file.endsWith('.json')?'application/json':file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html';
   return new Response(request.method==='HEAD'?null:assets[file],{headers:{...headers,'Content-Type':type+'; charset=utf-8'}})
  }
 };

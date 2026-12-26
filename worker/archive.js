@@ -15,11 +15,15 @@ async function journal(bucket,write){
    const savedAt=Date.now();
    if(verifyFeed(data,savedAt).close!==m.close)throw Error('clock');
    const record={day:m.close,next:m.next,savedAt,data,second,version:'D1-L1-v1'};
+   verifyRecord(record);
    records.push(record);
+   const paper=computePaper(records);
+   if(paper.paused)record.hold=paper.paused;
+   else record.decision=paper.points.at(-1);
    const ok=await bucket.put(journalKey,JSON.stringify(records),{onlyIf:old?{etagMatches:old.etag}:{etagDoesNotMatch:'*'},httpMetadata:{contentType:'application/json'}});
    if(!ok)throw Error('retry');
    state='recorded'
   }
  }
- return {state,count:records.length,last:records.at(-1)?.day,records}
+ return {state,count:records.length,last:records.at(-1)?.day,hold:records.at(-1)?.hold||null,records}
 }
