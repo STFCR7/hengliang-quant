@@ -35,9 +35,9 @@ function run(data,c,k,start=12,end=data.length,omit=-1){
  for(let t=start;t<end;t++){
   let cost=0,turn=0,old=p;
   if(t===start||t%c.step===0){
-   const s=signal(data,t,c,k),w=s.w.slice();if(omit>=0)w[omit]=0;
+   const w=c.exclude>=0?without(data,t,c,k,c.exclude):signal(data,t,c,k).w.slice();if(omit>=0)w[omit]=0;
    const trades=w.map((v,i)=>Math.abs(p*v-a[i]));
-   turn=sum(trades);cost=sum(trades.map(v=>fee(v,c)));
+   turn=sum(trades);cost=sum(trades.map(v=>fee(v,c)+v*(c.slip||0)/10000));
    if(cost>=p)throw Error('费用超出可用资产，请调整参数');
    if(turn>1e-7){
     orders.push({t,cost,turn,w});traded+=turn;fees+=cost;n+=trades.filter(v=>v>=1e-7).length;
@@ -63,12 +63,4 @@ function roundLots(w,prices,c){
 }
 function validateRow(row){
  return Array.isArray(row)&&row.length===5&&row.every(x=>typeof x==='number'&&isFinite(x)&&x>-100&&x<=300);
-}
-function account(rec){
- let cash=rec.plan.cash,spent=rec.plan.items.map(o=>o.amount),values=spent.slice(),peak=rec.c.money,dd=0,bench=rec.c.money-fee(rec.c.money,rec.c),track=[];
- rec.logs.forEach(log=>{
-  values=values.map((v,i)=>v*(1+log.r[i]/100));bench*=1+log.r[0]/100;
-  const p=sum(values)+cash;peak=Math.max(peak,p);dd=Math.min(dd,p/peak-1);track.push({p,bench,t:log.t});
- });
- return {cash,values,bench,dd,p:sum(values)+cash,track};
 }
