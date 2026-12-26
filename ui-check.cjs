@@ -1,0 +1,50 @@
+// Pure render and state unit tests with small stubs. No browser or network is used.
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
+const html=fs.readFileSync('dist/index.html','utf8');
+const files=[...html.matchAll(/<script src="(.+?)"/g)].map(m=>m[1]);
+const src=files.map(n=>fs.readFileSync('dist/'+n,'utf8')).join('\n');
+const els=new Map(),storage=new Map();
+function stub(id){
+ if(!els.has(id))els.set(id,{id,clientWidth:314,value:'',textContent:'',innerHTML:'',classList:{toggle(){}},setAttribute(){},showModal(){},close(){},scrollIntoView(){}});
+ return els.get(id)
+}
+const deps={console,assert,window:{addEventListener(){},scrollTo(){}},document:{getElementById:stub,querySelectorAll:()=>[0,1,2,3].map(stub)},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},clearTimeout(){},setTimeout(){}};
+const test=String.raw`
+assert.ok($('view').innerHTML.includes('13,411.40'));
+assert.ok($('plot').innerHTML.includes('<svg'));
+for(let j=0;j<6;j++){
+ selectK(j);
+ for(let x=0;x<4;x++){
+  go(x);assert.doesNotMatch($('view').innerHTML,/undefined|NaN|Infinity/);
+  assert.ok($('view').innerHTML.length>650);
+ }
+}
+k=0;go(1);assert.ok($('view').innerHTML.includes('14 / 60'));
+go(2);assert.ok($('view').innerHTML.includes('4,568.60'));
+go(3);$('note').value='<html>test&';noteSave();
+assert.ok($('view').innerHTML.includes('&lt;html&gt;test&amp;'));
+assert.deepEqual(validate(JSON.parse(localStorage.getItem(key))),db);
+assert.throws(()=>validate({...db,lines:[{month:'2027-01'}]}));
+settings();assert.ok($('formbody').innerHTML.includes('重新计算'));
+assert.ok($('view').innerHTML.includes('17.48%'));
+for(const v of [3,6,9]){
+ c={...defaults,months:v,slip:10,min:10,money:5000,step:1};
+ for(const startAt of [12,24,36,48,60]){
+  start=startAt;go(1);assert.doesNotMatch($('view').innerHTML,/undefined|NaN|Infinity/);
+ }
+}
+resetParams();
+console.log('PASS 24 page/strategy combinations, settings, start years, note round-trip, HTML escaping, chart markup and paper budget');
+`;
+vm.runInNewContext(src+'\n'+test,deps);
+
+vm.runInNewContext(`
+const testRows=Array.from({length:13},(_,i)=>({month:stamp(i+83),recorded:stamp(84+i)+'-02',source:'TEST ONLY',r:unit(),pre:unit(),post:unit(),open:refPrices.slice(),close:refPrices.slice(),ok:unit().map(()=>true)}));
+for(let t=1;t<=13;t++){
+ db.lines=testRows.slice(0,t);go(2);
+ assert.doesNotMatch($('view').innerHTML,/NaN|undefined|Infinity/);
+ assert.equal(acct.books[0].rows.length,t-1);
+}
+assert.ok($('view').innerHTML.includes('观察期已结束'));
+console.log('PASS view transitions from initial update to final observation (synthetic fixtures only)');
+`,deps);

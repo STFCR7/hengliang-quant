@@ -55,3 +55,12 @@ fixture[1].open[0]=50;
 assert.equal(ledger(fixture).books[1].rows[0].qty[0],100);
 console.log('PASS rolling, exclusion, audit, budget, dates, orders, fees, timing and dividends');
 
+assert.equal(a.trades.find(z=>z.i===2).reason,'交易受限');
+assert.equal(ledger(fixture).books[1].rows[0].trades[0].reason,'现金不足');
+assert.throws(()=>checkLog([{...fixture[0],recorded:'2027-02-29'}],'2028-01-01'));
+assert.throws(()=>checkLog(fixture.slice(0,2),'2027-01-31'));
+assert.throws(()=>checkLog([fixture[0],{...fixture[1],r:[0,0,0,0,NaN]}],'2027-03-01'));
+assert.deepEqual(ledger(JSON.parse(JSON.stringify(fixture))),ledger(fixture));
+assert.equal(cent(10000-dot(refPrices,q.target)-20),4568.60);
+assert.ok(ledger([]).books.every(b=>!b.rows.length&&b.cash===10000));
+console.log('PASS skipped orders, immutable period checks, invalid dates, empty ledger and replay');

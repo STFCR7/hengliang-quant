@@ -63,7 +63,8 @@ function advance(b,k,j,data,prior,line){
   b.cash=cent(b.cash-side*gross-cost);b.q[i]+=side*qty;
   b.fees=cent(b.fees+cost);b.slip=cent(b.slip+slip);
   need(b.cash>=0&&b.q[i]>=0&&b.q[i]%100===0,'账户余额或持仓异常');
-  trades.push({i,intended,qty:side*qty,exec,cost,slip,balance:b.cash})
+  const reason=!line.ok[i]?'交易受限':exec<=0?'价格无效':side<0&&qty===0?'卖出费用过高':qty<Math.abs(intended)?'现金不足':'按计划估算';
+  trades.push({i,intended,qty:side*qty,exec,cost,slip,balance:b.cash,reason})
  }
  const income=cent(dot(old,line.pre)+dot(b.q,line.post));
  b.cash=cent(b.cash+income);
@@ -85,7 +86,7 @@ function checkLog(lines,clock=today()){
  lines.forEach((x,i)=>{
   need(x.month===stamp(83+i)&&ms(x.month)<ms(clock),'月份未结束或顺序错误');
   need(validateRow(x.r)&&typeof x.source==='string'&&x.source.trim().length>=3&&x.source.length<=600,'请补齐公开数据来源及五项月收益');
-  need(typeof x.recorded==='string'&&x.recorded>=stamp(84+i)+'-01'&&x.recorded<=clock&&(!i||x.recorded>=lines[i-1].recorded),'记录日期异常');
+  need(typeof x.recorded==='string'&&/^\d{4}-\d\d-\d\d$/.test(x.recorded)&&Number.isFinite(Date.parse(x.recorded))&&new Date(x.recorded).toISOString().slice(0,10)===x.recorded&&x.recorded>=stamp(84+i)+'-01'&&x.recorded<=clock&&(!i||x.recorded>=lines[i-1].recorded),'记录日期异常');
   if(!i)return;
   need(pricesOk(x.open)&&pricesOk(x.close),'请输入正数价格，最多三位小数');
   for(let a of [x.pre,x.post])need(Array.isArray(a)&&a.length===5&&a.every(v=>Number.isFinite(v)&&v>=0&&v<=1000),'每份现金分红无效');
