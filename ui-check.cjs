@@ -8,8 +8,17 @@ function stub(id){
  if(!els.has(id))els.set(id,{id,clientWidth:314,value:'',textContent:'',innerHTML:'',classList:{toggle(){}},setAttribute(){},showModal(){},close(){},scrollIntoView(){}});
  return els.get(id)
 }
-const deps={console,assert,window:{addEventListener(){},scrollTo(){}},document:{getElementById:stub,querySelectorAll:()=>[0,1,2,3,4,5,6].map(stub)},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},clearTimeout(){},setTimeout(){}};
+const deps={console,assert,window:{addEventListener(){},scrollTo(){}},document:{getElementById:stub,querySelectorAll:()=>[0,1,2,3,4,5,6,7].map(stub)},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},clearTimeout(){},setTimeout(){}};
 const test=String.raw`
+assert.equal(nav[7].id,1);assert.equal(nav[4].id,0);assert.equal(nav[6].id,2);
+for(cnIndex of [0,1])for(cnMode of ['base','sina','double','late']){
+ cnMonth=-1;go(7);let view=$('view').innerHTML;
+ assert.doesNotMatch(view,/undefined|NaN|Infinity/);assert.match(view,/2021-11-01 至 2022-10-31/);
+ assert.ok(view.includes(cnIndex?'14,736.30':'16,076.20'));
+ for(const k of [0,131]){cnChoose(k);assert.ok($('cnSlice').innerHTML.includes(cnStudy[cnIndex].roll[k][0]))}
+}
+cnIndex=0;cnMonth=-1;cnMode='base';go(4);
+console.log('PASS CN1 eight views, worst year, heatmap boundaries, routing');
 assert.match($('view').innerHTML,/9,398.88/);assert.match($('view').innerHTML,/暂停新判断/);go(0);
 assert.ok($('view').innerHTML.includes('13,411.40'));
 assert.ok($('plot').innerHTML.includes('<svg'));

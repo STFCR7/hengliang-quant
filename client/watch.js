@@ -26,7 +26,7 @@ function watchPanel(){
  <article><h2>先看这条规则亏过多少</h2><p class="muted sp">2026-01-05 至 12-25 · 1 万元逐日回放</p>
  <div class="big green">${money(trials[0].rows.at(-1)[1])}</div><p>亏损 ${money(10000-trials[0].rows.at(-1)[1])}，从高点最多跌了 ${pc(-trials[0].dd).slice(1)}。</p>
  <p class="warn">${trials[0].orders.length} 笔模拟买卖花了 ${fmt(trials[0].fees,0)} 元佣金。震荡时容易反复买卖，费用加倍后累计 ${pc(trials[3].ret)}。</p>
- <p class="muted sp">仅做实验，不作为买卖指令。原来的季度模拟账户保持独立，不会跟着日线变化。</p><div class="actions"><button class="primary" onclick="go(6)">查看新模型 →</button><button onclick="document.getElementById('d1tests').scrollIntoView()">看本年对照</button><button onclick="go(5)">多年对照</button></div></article></div>
+ <p class="muted sp">仅做实验，不作为买卖指令。原来的季度模拟账户保持独立，不会跟着日线变化。</p><div class="actions"><button class="primary" onclick="go(7)">A 股风险检验 →</button><button onclick="go(6)">季度模型</button><button onclick="document.getElementById('d1tests').scrollIntoView()">看本年对照</button><button onclick="go(5)">多年对照</button></div></article></div>
  <article><div class="row"><h2>五只 ETF 逐只看</h2><span class="tag">${fresh?(m.watching?'盘中参考':'收盘参考'):'历史样本'}</span></div>
  <p class="muted sp">趋势截至 ${day} 收盘 · 均线和涨幅使用前复权价，预算使用报价。点开查看条件。</p>
  ${stats.map(a=>`<details class="watchRow"><summary><span>${dotIcon(a.i)}${funds[a.i].name}<small>${funds[a.i].code}</small></span><span>${fmt(a.price,3)}<small>${fresh?num(a.price/a.prev-1):'元 / 份'}</small></span><span class="${a.ok?'tag':''}">${!a.q?'预算不足':!ready?'仅参考':a.ok?'趋势通过':'未通过'}</span></summary>
