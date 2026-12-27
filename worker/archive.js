@@ -20,6 +20,7 @@ async function journal(bucket,write){
    const paper=computePaper(records);
    if(paper.paused)record.hold=paper.paused;
    else record.decision=paper.points.at(-1);
+   try{record.q2=qRecord(records)}catch{record.q2={hold:'evaluation'}}
    const ok=await bucket.put(journalKey,JSON.stringify(records),{onlyIf:old?{etagMatches:old.etag}:{etagDoesNotMatch:'*'},httpMetadata:{contentType:'application/json'}});
    if(!ok)throw Error('retry');
    state='recorded'

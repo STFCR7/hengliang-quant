@@ -55,16 +55,16 @@ function settings(){
 }
 function resetParams(){c={...defaults,slip:0};start=12;closeBox();go(0)}
 function selectK(i){k=i;render()}
-function go(i){page=i;render();if(i===4)refreshMarket();window.scrollTo(0,0)}
-const nav=[...document.querySelectorAll('nav button')];nav.push(...nav.splice(0,2));nav.forEach((b,i)=>b.onclick=()=>go(i));
+function go(i){page=i;render();if(i===4)refreshMarket();if(i===6)qRead();window.scrollTo(0,0)}
+const nav=[...document.querySelectorAll('nav button')];nav.push(nav.shift());nav.push(...nav.splice(0,2).reverse());nav.forEach((b,i)=>b.onclick=()=>go(i));
 $('method').innerHTML=methods.map(([m],i)=>`<option value="${i}">${m}</option>`).join('');
 $('method').onchange=e=>selectK(+e.target.value);
 function render(){
  acct=ledger(db.lines);all=methods.map((_,i)=>run(base,c,i,start));r=all[k];
  nav.forEach((e,i)=>e.classList.toggle('active',page===i));
- $('method').value=k;$('title').textContent=['策略表现','可靠性检查','模拟账户','方法与数据','今日观察','多年检验'][page];$('method').hidden=page>=4;
- $('period').textContent=page===5?'2020-04-01 至 2026-12-25 · 1,635 个交易日 · 固定模拟 1 万元':page===4?'日线实验 D1 · 仅模拟 10,000 元 · 不自动下单':page===2?'2027 年跟踪 · 规则已冻结 · 仅虚拟资金':page===3?'历史数据截至 2026-11 · 在本机保存':'理论回测  '+stamp(start)+' 至 2026-11  ·  '+fmt(c.money,0)+' 元';
- $('view').innerHTML=[home,stress,paper,notes,dailyPage,studyPage][page]();if(!page)draw()
+ $('method').value=k;$('title').textContent=['策略表现','可靠性检查','模拟账户','方法与数据','今日观察','多年检验','季度模型检验'][page];$('method').hidden=page>=4;
+ $('period').textContent=page===6?'2022-01-04 至 2026-12-25 · 仅作模拟 · 未通过全部验收':page===5?'2020-04-01 至 2026-12-25 · 1,635 个交易日 · 固定模拟 1 万元':page===4?'日线实验 D1 · 仅模拟 10,000 元 · 不自动下单':page===2?'2027 年跟踪 · 规则已冻结 · 仅虚拟资金':page===3?'历史数据截至 2026-11 · 在本机保存':'理论回测  '+stamp(start)+' 至 2026-11  ·  '+fmt(c.money,0)+' 元';
+ $('view').innerHTML=[home,stress,paper,notes,dailyPage,studyPage,qPage][page]();if(!page)draw()
 }
 function draw(){
  const el=$('plot');if(!el)return;
@@ -219,5 +219,7 @@ function question(){
 }
 async function copyText(){const e=$('copy');e.select();try{await navigator.clipboard.writeText(e.value);closeBox();notify('已复制')}catch{$('err').textContent='文字已选中，可手动复制。'}}
 if(typeof location!=='undefined'&&location.hash==='#study')page=5;
+if(typeof location!=='undefined'&&location.hash==='#model')page=6;
 render()
 startWatch()
+if(page===6)qRead()

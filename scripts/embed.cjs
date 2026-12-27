@@ -5,4 +5,4 @@ const training=vm.runInNewContext([common,assets['history.js'],assets['daily.js'
 const paper=['function computePaper(records){',common,assets['daily.js'].split('const trials=')[0],
  assets['learning.js'].split('const learning=')[0],'const learning='+JSON.stringify(training)+';',assets['paper-core.js'],
  'return forwardState(records);}',''].join('\n');
-fs.writeFileSync('worker/index.js',[assets['calendar.js'],'const assets='+JSON.stringify(assets)+';',paper,read('worker/archive.js'),read('worker/service.js')].join('\n'));
+fs.writeFileSync('worker/index.js',[assets['calendar.js'],'const assets='+JSON.stringify(assets)+';',paper,'const qFit='+read('research/q2-weights.json').trim()+';',read('worker/qforward.js'),read('worker/archive.js'),read('worker/service.js')].join('\n'));

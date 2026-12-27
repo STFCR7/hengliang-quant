@@ -54,6 +54,12 @@ for(let j=1;j<label.length;j++){
  fixture.data=fixture.data.map(x=>({...x,prev:x.price,open:x.price,bars:[...x.bars.slice(1),[fixture.day,x.price]]}));
  assert.equal((await (await api()).json()).state,'recorded')
 }
+assert.equal(records[1].q2.accounts.mix.nav,10000);
+assert.deepEqual(records[1].q2.accounts.mix.fills,[]);
+assert.equal(records[4].q2.accounts.mix.pending.length,4);
+assert.ok(records[5].q2.accounts.mix.fills.length>0);
+assert.equal(records[5].q2.accounts.mix.pending,null);
+assert.equal(records[5].q2.accounts.hold.started,true);
 const final=await (await api('GET')).json();
 assert.equal(final.count,6);
 assert.equal(final.records[1].decision.cash,8074.2);

@@ -1,2 +1,3 @@
 dist/
 worker/index.js
+__pycache__/
