@@ -26,6 +26,19 @@ for(pGroup of [0,1])for(pMode of Object.keys(pModes)){
  assert.ok(h.includes('未通过验收'));assert.ok(h.includes(money(portfolioStudy[pGroup].base.blend.end)));
  for(const i of [0,47]){pWindow=i;assert.ok(pWindowInfo().includes(portfolioStudy[pGroup].windows[i][0]))}
 }
+for(pGroup of [0,1]){
+ go(10);
+ assert.ok($('view').innerHTML.includes('P2 · 减少调仓'));
+ assert.equal(p2Study[pGroup].windows.length,48);
+ for(const mode of Object.keys(p2Modes)){
+  p2Choose(mode);
+  const text=$('p2Results').innerHTML;
+  assert.doesNotMatch(text,/NaN|Infinity|undefined/);
+  assert.ok(text.includes(money(p2Study[pGroup].cases[mode].p2.full.net)));
+  assert.ok(text.includes(p2Study[pGroup].cases[mode].p2.fresh.loss+'/48'));
+ }
+}
+p2Mode='base';console.log('PASS P2 both groups and 6 stress cases');
 pGroup=0;pMode='base';pWindow=0;go(4);console.log('PASS P1 eight cases, 48 windows, navigation');
 for(tailIndex of [0,1,2,3])for(tailMode of ['base','double','late']){
  tailMonth=-1;go(9);const h=$('view').innerHTML;

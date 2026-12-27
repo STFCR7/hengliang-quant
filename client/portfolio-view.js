@@ -48,6 +48,7 @@ function portfolioPage(){
  <article><div class="row"><h2>冻结验收</h2><span class="tag">${g.gate.filter(Boolean).length}/9</span></div>
  ${pGate.map((n,i)=>`<div class="qVerdict"><span>${n}</span><b class="${g.gate[i]?'okQ':'failQ'}">${g.gate[i]?'通过':'未过'}</b></div>`).join('')}
  <p class="warn">${all?'两组历史通过，仅可观察':'整体未通过验收，不升级主策略'}。不能事后选择最优模型。原前瞻规则保持不变。</p></article></div>
+ ${p2Panel()}
  <article><h2>两组与基准总览</h2>${table(['基金组','融合收益','等权收益','融合回撤','去黄金收益','验收'],portfolioStudy.map((v,i)=>['组 '+['A','B'][i],num(v.base.blend.ret),num(v.base.equal.ret),pc(v.base.blend.dd),num(v.noGold.blend.ret),v.gate.filter(Boolean).length+'/9']))}
  <p class="muted">两组共享市场环境。黄金敞口可能解释主要收益，历史并不能证明股票预测能力。</p></article>
  <article><h2>压力与模块消融</h2><div class="qModes actions">${Object.entries(pModes).map(([k,n])=>`<button class="choice ${pMode===k?'active':''}" onclick="pMode='${k}';render()">${n}</button>`).join('')}</div>

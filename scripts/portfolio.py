@@ -28,7 +28,7 @@ def open_months(m):
  return [j for j,d in enumerate(m.d) if j>=121 and d>='2022-01-01' and d[:7]!=m.d[j-1][:7]]
 def make_signals(m):
  return {j:signal(m,j-1) for j in open_months(m)}
-def replay(m,signals,arm,first=0,mult=1,delay=0,no_gold=False,until=None):
+def replay(m,signals,arm,first=0,mult=1,delay=0,no_gold=False,until=None,floor_split=False):
  starts=list(signals);start=starts[first];q=[0]*4
  cash=peak=10000.;due={};dd=fee=slip=0.
  order=None;orders=[];daily=[];plans=[];expo=[]
@@ -53,7 +53,7 @@ def replay(m,signals,arm,first=0,mult=1,delay=0,no_gold=False,until=None):
    order=[j+delay,s['day'],ds,set()]
   # Corporate action precedes trading; pending orders in affected fund are invalid.
   if day in m.split:
-   i,f=m.split[day];q[i]=math.ceil(q[i]*f)
+   i,f=m.split[day];q[i]=(math.floor if floor_split else math.ceil)(q[i]*f)
    if order:order[3].add(i)
   if day in m.div:
    i,v,pay=m.div[day]
