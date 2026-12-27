@@ -168,3 +168,6 @@ OPENBLAS_NUM_THREADS=1 python3 scripts/tail.py 输出 client/tail-study.js、res
 2016-01 至 2026-11（医药 2022-04 起），各独立 10000 元，四组 T2 期末 12532.50、13746.30、14465.90、8635.50 元，常规最大回撤分别 -27.17%、-25.56%、-37.38%、-33.08%。T2 命中 2/31、2/30、4/36、3/19 次实际下跌事件，较 T1 0/31、1/30、0/36、0/19 有改善但漏报严重。仅三个基金概率误差优于历史比例，四组改善分块重抽区间均含零。全部未达预设门槛，均不替换主模型。行业区间不一致，不能以期末直接排名。与原论文不同，日频数据估计整月风险；重复使用历史数据不足以证明未来有效。所有费用、延期、固定仓位、简单控仓、十月均线、持有、现金结果展示于 /#tail。可切换四只基金、压力情景、滚动一年热图，导出全部历史判断、滚动区间和常规交易流水。
 独立核验：node scripts/check-tail.cjs 通过 54462 条逐日余额、898 个标签；python3 scripts/check-scenario.py 在四组早中晚截点做 48 次（24 x 2 模型）截断/扰动后推理一致；node ui-check.cjs 通过 12 个新页面组合以及旧模块，node check.cjs、python3 verify.py、node daily-check.cjs、node forward-check.cjs、node scripts/check-q2.cjs、python3 scripts/check-long.py、node scripts/check-cn.cjs、python3 scripts/check-blind.py、node service-check.mjs、node scripts/cn-service.mjs、node scripts/news-check.mjs 全套通过。浏览器实际验证医药切换、费用加倍和流水下载。未在开市时段或手机真机验收。T1/T2 仅研究，不改 B1/CN1 的冻结参数、真实未来记录或账户；自动任务暂停。下一步继续长期前瞻收盘并按真实到达信息验证，不用历史改善冒充未来能力。
 
+
+## 阶段 22 · 2026-12-27 · P1 研究登记
+冻结 research/PORT1.md，先存后算。过去多轮方向模型表现不稳，改为考察趋势与波动管理融合，保留等权、持有、低仓基准以及跨组、去黄金与成本反证。两组历史已经看过，不能作为真正盲测。未改变任何交易或自动任务。
