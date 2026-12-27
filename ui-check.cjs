@@ -38,6 +38,14 @@ for(pGroup of [0,1]){
   assert.ok(text.includes(p2Study[pGroup].cases[mode].p2.fresh.loss+'/48'));
  }
 }
+for (const group of Object.keys(p3Study)) for(const mode of Object.keys(p3Modes)){
+ p3Select(group,mode);const h=$('p3Results').innerHTML;
+ assert.doesNotMatch(h,/NaN|undefined|Infinity/);
+ assert.ok(h.includes(money(p3Study[group].cases[mode].p3.full.net)));
+ assert.ok(h.includes(p3Study[group].cases[mode].p3.loss+'/'+p3Study[group].count));
+ assert.ok(h.includes(group==='C'?'2017-06':'2024-09'));
+}
+p3Select('A','base');console.log('PASS P3 all 15 combinations and historical diagnostics');
 p2Mode='base';console.log('PASS P2 both groups and 6 stress cases');
 pGroup=0;pMode='base';pWindow=0;go(4);console.log('PASS P1 eight cases, 48 windows, navigation');
 for(tailIndex of [0,1,2,3])for(tailMode of ['base','double','late']){

@@ -63,7 +63,7 @@ function render(){
  acct=ledger(db.lines);all=methods.map((_,i)=>run(base,c,i,start));r=all[k];
  nav.forEach((e,i)=>e.classList.toggle('active',page===i));
  $('method').value=k;$('title').textContent=['策略表现','可靠性检查','模拟账户','方法与数据','今日观察','多年检验','季度模型检验','A 股风险检验','未来预测盲测','下行风险与论文检验','组合模型检验','情报与事件研究'][page];$('method').hidden=page>=4;
- $('period').textContent=page===11?'I1 · 官方情报、影响分析、真实前瞻验证':page===10?'P1 · 月度趋势与波动风险融合 · 不改变前瞻账户':page===9?'四只 A 股 ETF · 完整月份 · 不改变前瞻账户':page===8?'五日方向 · 冻结后单独评分 · 不影响模拟持仓':page===7?'2015-01-05 至 2026-12-25 · 股票 ETF 与现金 · 仅历史模拟':page===6?'2022-01-04 至 2026-12-25 · 仅作模拟 · 未通过全部验收':page===5?'2020-04-01 至 2026-12-25 · 1,635 个交易日 · 固定模拟 1 万元':page===4?'日线实验 D1 · 仅模拟 10,000 元 · 不自动下单':page===2?'2027 年跟踪 · 规则已冻结 · 仅虚拟资金':page===3?'历史数据截至 2026-11 · 在本机保存':'理论回测  '+stamp(start)+' 至 2026-11  ·  '+fmt(c.money,0)+' 元';
+ $('period').textContent=page===11?'I1 · 官方情报、影响分析、真实前瞻验证':page===10?'P3 纯股票与 P1、P2 多资产检验 · 每组虚拟 1 万元':page===9?'四只 A 股 ETF · 完整月份 · 不改变前瞻账户':page===8?'五日方向 · 冻结后单独评分 · 不影响模拟持仓':page===7?'2015-01-05 至 2026-12-25 · 股票 ETF 与现金 · 仅历史模拟':page===6?'2022-01-04 至 2026-12-25 · 仅作模拟 · 未通过全部验收':page===5?'2020-04-01 至 2026-12-25 · 1,635 个交易日 · 固定模拟 1 万元':page===4?'日线实验 D1 · 仅模拟 10,000 元 · 不自动下单':page===2?'2027 年跟踪 · 规则已冻结 · 仅虚拟资金':page===3?'历史数据截至 2026-11 · 在本机保存':'理论回测  '+stamp(start)+' 至 2026-11  ·  '+fmt(c.money,0)+' 元';
  $('view').innerHTML=[home,stress,paper,notes,dailyPage,studyPage,qPage,cnPage,bPage,tailPage,portfolioPage,intelPage][page]();if(!page)draw()
 }
 function draw(){
