@@ -61,7 +61,7 @@ function repaint(){
 }
 async function refreshMarket(){
  if(loading||typeof fetch!=='function'||typeof location==='undefined'||document.hidden)return;
- loading=true;repaint();
+ loading=true;repaint();cnRead();
  const ctrl=new AbortController(),tm=setTimeout(()=>ctrl.abort(),12500);
  try{
   const res=await fetch('/api/market',{cache:'no-store',signal:ctrl.signal});
@@ -73,8 +73,9 @@ async function refreshMarket(){
 function startWatch(){
  if(typeof location==='undefined')return;
  if(page===4)refreshMarket();
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&page===4)refreshMarket()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&page===4)refreshMarket();if(!document.hidden&&page===7)cnRead()});
  setInterval(()=>{
+  if(page===7&&!document.hidden)cnRead();
   if(page!==4||document.hidden)return;
   const m=marketTime();let valid=false;
   try{verifyFeed(feedRows);valid=true}catch{}

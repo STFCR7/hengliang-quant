@@ -55,7 +55,7 @@ function settings(){
 }
 function resetParams(){c={...defaults,slip:0};start=12;closeBox();go(0)}
 function selectK(i){k=i;render()}
-function go(i){page=i;render();if(i===4)refreshMarket();if(i===6)qRead();window.scrollTo(0,0)}
+function go(i){page=i;render();if(i===4)refreshMarket();if(i===6)qRead();if(i===7)cnRead(true);window.scrollTo(0,0)}
 const nav=[...document.querySelectorAll('nav button')];nav.push(nav.shift());nav.push(...nav.splice(0,3).reverse());nav.forEach((b,i)=>b.onclick=()=>go(i));
 $('method').innerHTML=methods.map(([m],i)=>`<option value="${i}">${m}</option>`).join('');
 $('method').onchange=e=>selectK(+e.target.value);
@@ -224,3 +224,4 @@ if(typeof location!=='undefined'&&location.hash==='#risk')page=7;
 render()
 startWatch()
 if(page===6)qRead()
+if(page===7)cnRead(true)

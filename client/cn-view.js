@@ -41,6 +41,7 @@ function cnPage(){
  <p class="warn">证据不足。从 ${a.peak} 到 ${a.trough}，每 1 万元峰值资产一度缩水约 ${money(-10000*a.dd)}。</p>
  ${tests.map((s,i)=>`<div class="qVerdict"><span>${s}</span><b class="${g.passes[i]?'okQ':'failQ'}">${g.passes[i]?'通过':'未过'}</b></div>`).join('')}
  <p class="muted sp">两组须同时通过。目标年化波动率 10% 用于调节仓位，亏损仍可能超过 10%。</p></article></div>
+ <section id="cnLive">${cnNow()}</section>
  <div class="two"><article><h2>只投一年，可能亏多少？</h2><p class="sp">按月换起点，${rows.length} 段里有 <strong>${loss} 段亏损</strong>。最差的 1 万元亏了 ${money(10000-rows[worst][2])}。</p>
  <p class="muted sp">点格子看明细。每行从 1 月排到 12 月，起始年为 2015 至 2025。橙色亏损，青色未亏。</p>
  <div class="heat" id="cnHeat">${rows.map((r,i)=>`<button aria-label="${r[0]} 起 ${pc(r[2]/10000-1)}" aria-pressed="${i===cnMonth}" class="${r[2]<10000?'loss':'gain'}" onclick="cnChoose(${i})"></button>`).join('')}</div>
@@ -67,4 +68,33 @@ async function cnExport(type){
   const row=type===2?['方案','信号','模拟日','目标比例','计划份额变化','模拟份额变化','估价元','佣金元','余款元','持仓份额']:['方案','日期','资产元','现金元','持仓份额','应收元'];
   csv(name+(type===2?'流水':'逐日'),[row,...cnKeys.flatMap((key,j)=>type===2?book[key].log.map(a=>[cnNames[j],...a.slice(0,5),a[5]/1000,a[6]/100,a[7]/100,a[8]]):book[key].daily.map(([d,v,c,q,b])=>[cnNames[j],d,v/100,c/100,q,b/100]))])
  }catch{notify('账本未载入，请重试')}
+}
+
+let cnState=null,cnLoading=false,cnAt=0;
+function cnNow(){
+ const r=cnState,t=r?.ledger?.timeline?.at(-1),v=t?.output[cnIndex];
+ const stale=t&&marketTime().close!==t.day;
+ let message=({verified:'12 月 25 日两只 ETF 开收盘已通过双源核对。新记录 0 条，每个账户持有 1 万元虚拟现金。',gap:'收盘记录有缺口，暂停推演。',action:'昨收出现变化，请先核查分红或拆分。已暂停推演。',dual:'两家报价未完成核对，未写入新记录。',error:'未能读取记录，暂停显示。'})[r?.state];
+ const text=cnLoading?'核对中…':message||(!r?'等待核对':!t?'尚无新收盘记录，四组各有 1 万元虚拟现金。':stale?'未取得最新收盘，仅显示上次留档。':'已核对至 '+t.day+'，共 '+r.entries.length+' 个交易日。');
+ return `<article><div class="row"><h2>新数据模拟 · ${cnIndex?'510050':'510300'}</h2><button class="soft" onclick="cnRead(true)" ${cnLoading?'disabled':''}>核对收盘</button></div>
+ <p class="sp">${text}</p>
+ ${v?table(['方案','收盘资产','现金','份额','累计佣金'],v.accounts.map((a,j)=>[cnNames[j],money(a.nav/100),money(a.cash/100),a.q,money(a.fees/100)]),0):''}
+ ${v&&!cnLoading&&!message&&!stale&&v.forecast?`<p class="info">月末估计的年化波动率为 ${fmt(v.forecast[0]*100)}%。风险模型下一交易日模拟份额变化为 ${v.accounts[0].pending} 份，尚未成交。</p>`:''}
+ <p class="muted sp">2026-12-25 后只用新收盘，参数冻结。月末生成计划，下一交易日收盘核对开盘模拟。需要逐个交易日留档。自动任务暂停期间，收盘后打开「今日」或「风控」可核对。缺日不补造。</p>
+ ${t?'<button class="soft sp" onclick="file(\'CN1-前瞻备份.json\',JSON.stringify(cnState))">备份两组前瞻记录</button>':''}</article>`
+}
+async function cnRead(force=false){
+ if(cnLoading||typeof fetch!=='function'||typeof location==='undefined'||document.hidden)return;
+ const clock=marketTime(),post=!!clock.close&&clock.close>'2026-12-25'&&!clock.watching&&!(clock.date===clock.next&&clock.m>=555);
+ if(!force&&cnAt&&Date.now()-cnAt<180000&&clock.close===cnState?.ledger?.last)return;
+ cnLoading=true;
+ if(page===7)$('cnLive').innerHTML=cnNow();
+ try{
+  const res=await fetch('/api/cn',{method:post?'POST':'GET',headers:{'X-Research':'CN1'},cache:'no-store',signal:AbortSignal.timeout(16000)});
+  if(!res.ok)throw Error();
+  const r=await res.json();
+  if(!Array.isArray(r.entries)||!Array.isArray(r.ledger.timeline)||r.entries.length<r.ledger.timeline.length)throw Error();
+  cnState=r;cnAt=Date.now()
+ }catch{cnState={state:'error'}}finally{cnLoading=false}
+ if(page===7)$('cnLive').innerHTML=cnNow()
 }

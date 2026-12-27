@@ -5,4 +5,14 @@ const training=vm.runInNewContext([common,assets['history.js'],assets['daily.js'
 const paper=['function computePaper(records){',common,assets['daily.js'].split('const trials=')[0],
  assets['learning.js'].split('const learning=')[0],'const learning='+JSON.stringify(training)+';',assets['paper-core.js'],
  'return forwardState(records);}',''].join('\n');
-fs.writeFileSync('worker/index.js',[assets['calendar.js'],'const assets='+JSON.stringify(assets)+';',paper,'const qFit='+read('research/q2-weights.json').trim()+';',read('worker/qforward.js'),read('worker/archive.js'),read('worker/service.js')].join('\n'));
+const cnFit=JSON.parse(read('research/cn-fit.json')),cnRaw=JSON.parse(read('research/cn.json'));
+cnFit.last=cnRaw.rows.at(-1)[2];cnFit.open=cnRaw.rows.at(-1)[1];
+cnFit.series=cnFit.last.map((_,i)=>{
+ const series=[1],rows=cnRaw.rows.slice(-121);
+ for(let k=1;k<rows.length;k++){
+  const div=cnRaw.events.find(e=>e[0]===rows[k][0]&&e[1]===i)?.[2]||0;
+  series.push(series.at(-1)*(rows[k][2][i]+div)/rows[k-1][2][i])
+ }
+ return series
+});
+fs.writeFileSync('worker/index.js',[assets['calendar.js'],'const assets='+JSON.stringify(assets)+';',paper,'const qFit='+read('research/q2-weights.json').trim()+';',read('worker/qforward.js'),read('worker/archive.js'),'const cnFit='+JSON.stringify(cnFit)+';',read('worker/cn-paper.js'),read('worker/service.js')].join('\n'));

@@ -1,8 +1,8 @@
 const quotesURL='https://qt.gtimg.cn/q='+codes.join(',');
 const seriesURL=code=>'https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param='+code+',day,,,100,qfq';
 const sinaURL='https://hq.sinajs.cn/list='+codes.join(',');
-function parseSina(s){
- return codes.map(code=>{
+function parseSina(s,list=codes){
+ return list.map(code=>{
   const a=s.split('hq_str_'+code+'="')[1].split('"')[0].split(',');
   return {code,time:a[30]+'T'+a[31],open:+a[1],prev:+a[2],price:+a[3]}
  })
@@ -10,7 +10,7 @@ function parseSina(s){
 async function pull(url){
  const ctrl=new AbortController(),tm=setTimeout(()=>ctrl.abort(),7000);
  try{
-  const r=await fetch(url,{headers:url===sinaURL?{Referer:'https://finance.sina.com.cn/'}:{},signal:ctrl.signal,redirect:'error'});
+  const r=await fetch(url,{headers:url.startsWith('https://hq.sinajs.cn/list=')?{Referer:'https://finance.sina.com.cn/'}:{},signal:ctrl.signal,redirect:'error'});
   if(!r.ok)throw Error('HTTP '+r.status);
   return await r.text()
  }finally{clearTimeout(tm)}
@@ -51,6 +51,11 @@ export default {
  async fetch(request,env){
   const path=new URL(request.url).pathname;
   const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'};
+  if(path==='/api/cn'&&['GET','POST'].includes(request.method)){
+   if(request.method==='POST'&&request.headers.get('X-Research')!=='CN1')return new Response(null,{status:403,headers});
+   try{return Response.json(await cnJournal(env.BUCKET,request.method==='POST'),{headers})}
+   catch{return Response.json({state:'unavailable'},{status:503,headers})}
+  }
   if(path==='/api/observe'&&['GET','POST'].includes(request.method)){
    if(request.method==='POST'&&request.headers.get('X-Research')!=='D1')return new Response(null,{status:403,headers});
    try{return Response.json(await journal(env?.BUCKET,request.method==='POST'),{headers})}
