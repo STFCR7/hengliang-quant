@@ -37,7 +37,9 @@ tailIndex=0;tailMode='base';tailMonth=-1;go(4);console.log('PASS T1/T2 12 render
 for(bFund of [0,1]){
  cnState={state:'verified',entries:[],ledger:{last:'2026-12-25',blind:{version:'B1-20261227',active:{day:'2026-12-25',issued:blindStudy.issued,until:'2027-01-04',values:blindStudy.initial},done:[]}}};
  bNews={books:[0,1].map(()=>({checked:Date.now(),history:[{date:'2026-12-25',seen:Date.now(),id:'AN1234',title:'<script>分红'}]})),state:['saved','saved']};
- go(8);const html=$('view').innerHTML;assert.doesNotMatch(html,/NaN|undefined|Infinity|<script>/);assert.ok(html.includes('&lt;script&gt;分红'));assert.ok(html.includes(bFund?'0.25250':'0.25142'));assert.ok(html.includes('2027-01-04'));
+ go(8);const html=$('view').innerHTML;assert.doesNotMatch(html,/NaN|undefined|Infinity|<script>/);assert.ok(html.includes('&lt;script&gt;分红'));assert.ok(html.includes(bFund?'0.25250':'0.25142'));
+ assert.ok(html.includes(bFund?'0.25026':'0.25043'));assert.ok(html.includes(bFund?'47.24%':'45.30%'));
+ assert.ok(html.includes('暂停评分'));assert.ok(html.includes('2027-01-04'));
  for(const state of ['gap','action','error','dual']){cnState.state=state;assert.doesNotMatch(bCurrent(),/下跌概率/)}
 }
 bFund=0;cnState=null;bNews=null;go(4);console.log('PASS blind forecast, disclosure safety, two reports and routing');

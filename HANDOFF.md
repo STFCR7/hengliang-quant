@@ -1,5 +1,17 @@
-# 衡量 · 个人 A 股量化资产研究系统 — 接手指南（V25）
-更新：2026-12-27（北京时间）。只读本文件与 PROGRESS.md 即可继续，**不要加载整段旧对话**。
+# 衡量 · 个人 A 股量化资产研究系统 — 接手指南（V27）
+更新：2026-12-27（北京时间）。优先读本文件和 PROGRESS.md 末节即可继续，**不要加载整段旧对话**。
+
+
+## V27 · B2 五日方向检验（2026-12-27）
+
+原库 V25 23a2cbc 恢复。先将 research/B2.md 独立保存为 V26 b50e5f3，再训练。沿用 2013-01-04 以来的存档序列（以 cn.json 起止日为准），2016 年起对两只 ETF 各检验 532 期。B2 逻辑回归共享参数、加入相对强弱、向各自历史比例收缩。两只各通过 2/5 项。沪深 300、上证 50 ETF 的 Brier 误差分别为 0.25043、0.25026，旧 B1 为 0.25142、0.25250。两者都未胜过 0.25000，两者相对历史比例的改善区间均包含零，分段表现不稳。方向命中率 52.26%、51.32%，各仅比本品种历史比例多猜对 1 期。已知历史不能当新盲测。未测试 B2 交易收益，未通过，不调仓，不继续用相同样本搜索参数。
+
+2026-12-27 22:14:08 北京时间冻结首期，标签训练至 12-14，输入截至 12-25。至 2027-01-04 收盘的下跌概率依次 45.3009%、47.2431%，只读原 CN1 已封存的 B1 首次到期结果，在 /api/cn 响应附加 b2 字段，未写入旧封条。页面 /#blind 可切换基金并导出。当前真实到期 0 期，只有在连续收盘记录齐全时才可评分。须在每个交易日收盘 15:10 后至次日开盘前留档，定时任务维持暂停。若数据缺失或冲突，停止评分，不能事后补盲测。
+
+复现使用 Python 3.13、numpy 2.4.1、sklearn 1.8.0、单线程，python scripts/b2.py 核对冻结产物，python scripts/check-b2.py 独立核对标签、基准、重复日期、11 组截断/未来扰动/禁用近端标签。scripts/cn-service.mjs 增测时间边界、篡改与到期。19 项脚本通过。Windows 上 P1 历史权重与旧平台相差约 1e-17，仅对归档浮点权重给 1e-14 绝对容差，新增同平台未来扰动前后计划完全相等检查，订单和账务保持精确核对。77,248 条日账、1,064 笔订单、9,696 项目标通过。Git Bash 在此机不可用，按 build.sh 复制两个文件到新建 dist，validate-artifact 通过。本地浏览器核对两只基金和首期展开。发布前直连原站 API 返回 403，不能据此判断上游行情是否正常。下一阶段先验证线上留档和来源覆盖。
+
+关键文件为 research/B2.md、research/b2-fit.json、research/b2-log.json、scripts/b2.py、scripts/check-b2.py、worker/b2.js、client/b2-study.js、client/b2-view.js。冻结文件禁止覆盖，跨平台复算若有漂移须先定位原因。Windows 运行前设置 PYTHONUTF8=1、OPENBLAS_NUM_THREADS=1；构建先 node scripts/embed.cjs，再把 worker/index.js 和 .openai/hosting.json 分别复制到 dist/server/index.js 和 dist/.openai/hosting.json，运行 node scripts/validate-artifact.mjs。发布版本和权限以 Sites 当前查询为准。
+用户本轮要求杂活交给 WorkBuddy，已用 DeepSeek V4.1 Flash 整理脱敏模拟用例。下轮按授权与 workbuddy-flash 技能执行。禁止发送私有代码、交易数据或密钥。
 
 ## 1. 恢复项目与限制
 - 同一用户 ChatGPT 私有 Sites 项目名「A股练习本」，project_id: appgprj_6b2febf65ef88191be445917cbe8e5d7 。

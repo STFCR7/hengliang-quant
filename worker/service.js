@@ -63,7 +63,11 @@ export default {
   }
   if(path==='/api/cn'&&['GET','POST'].includes(request.method)){
    if(request.method==='POST'&&request.headers.get('X-Research')!=='CN1')return new Response(null,{status:403,headers});
-   try{return Response.json(await cnJournal(env.BUCKET,request.method==='POST'),{headers})}
+   try{
+    const r=await cnJournal(env.BUCKET,request.method==='POST');
+    try{r.b2=b2Score(r.ledger,r.state)}catch{r.b2={state:'paused'}}
+    return Response.json(r,{headers})
+   }
    catch{return Response.json({state:'unavailable'},{status:503,headers})}
   }
   if(path==='/api/portfolio'&&request.method==='GET'){

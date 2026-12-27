@@ -38,7 +38,13 @@ for(problem of ['old','single','diff'])assert.equal((await send()).state,'dual')
 assert.equal(rev,0);problem='';
 for(const d of ['2026-12-28','2026-12-29','2026-12-30','2026-12-31','2027-01-04']){
  time(d);
- const r=await send();assert.equal(r.state,'recorded');const t=r.ledger.timeline.at(-1);assert.equal(t.day,d);
+ const r=await send();assert.equal(r.state,'recorded');
+ assert.equal(r.b2.state,d==='2027-01-04'?'settled':'waiting');
+ if(r.b2.state==='settled'){
+  assert.equal(r.b2.scores[0].y,0);
+  assert.equal(r.b2.scores[0].model,.4530091241**2)
+ }
+ const t=r.ledger.timeline.at(-1);assert.equal(t.day,d);
  assert.equal((await send()).state,'read');assert.equal(rev,r.entries.length);
  for(const a of t.output)for(const b of a.accounts){
   if(d==='2026-12-31'){assert.ok(b.pending>0);assert.equal(b.q,0)}
@@ -53,6 +59,16 @@ assert.equal(audited.done[0].until,'2027-01-04');
 assert.equal(audited.done[0].result[0][0],0);
 assert.equal(audited.done[0].result[0][1],audited.done[0].values[0][0]**2);
 assert.equal(audited.active.day,'2027-01-04');
+const verifyB2=vm.runInNewContext(source+';b2Score',{Date});
+const audit=(await send()).ledger;
+assert.equal(verifyB2(audit,'read').state,'settled');
+for(const reason of ['dual','gap','action','error'])assert.equal(verifyB2(audit,reason).state,'paused');
+for(const change of [a=>a.settled=Date.now()+1e6,a=>a.day='2026-12-24',a=>a.until='2027-01-05',a=>a.values[0][0]=.9,a=>a.result[0][0]=1]){
+ const altered=structuredClone(audit);change(altered.blind.done[0]);
+ assert.equal(verifyB2(altered,'read').state,'paused')
+}
+assert.equal(verifyB2(audit,'read',Date.parse('2027-01-03T15:20:00+08:00')).state,'paused');
+console.log('PASS B2 independent pause, settlement, time, date, label and probability checks');
 const original=structuredClone(store);
 for(const tamper of [s=>delete s[1].seal,s=>s[0].seal.active.values[0][0]=.99,s=>s[3].seal.output[0].accounts[0].pending=0,s=>s[4].seal.event.result[1][0]=1]){
  tamper(store);assert.equal((await call('GET')).status,503);store=structuredClone(original)

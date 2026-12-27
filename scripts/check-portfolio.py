@@ -110,6 +110,12 @@ for g,name in enumerate(('market','transfer')):
      orig=logs[g][mode][arm]
      assert a['daily']==[x for x in orig['daily'] if x[0]<m.d[j]]
      assert a['orders']==[x for x in orig['orders'] if x[1]<m.d[j]]
-     assert a['plans']==[x for x in orig['plans'] if x[1]<m.d[j]]
+     # Local future perturbations must match exactly. Archived BLAS weights may differ by a few ulps.
+     assert a['plans']==replay(m,s,arm,until=j,**MODES[mode])[1]['plans']
+     expected=[x for x in orig['plans'] if x[1]<m.d[j]]
+     assert len(expected)==len(a['plans'])
+     for u,v in zip(a['plans'],expected):
+      assert u[:4]==v[:4] and u[5:]==v[5:] and len(u[4])==len(v[4])==4
+      assert all(math.isclose(l,r,abs_tol=1e-14,rel_tol=0) for l,r in zip(u[4],v[4]))
 print('PASS P1:',days,'daily balances,',orders,'order entries,',plans,'target checks,',forecasts,'signals; 20 future shocks, all arms and base/delay replay')
 

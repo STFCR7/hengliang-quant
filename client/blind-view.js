@@ -59,7 +59,8 @@ function bPage(){
  return `<div class="qSwitch cnSwitch">${cnFunds.map((v,i)=>`<button class="choice ${bFund===i?'active':''}" aria-pressed="${bFund===i}" onclick="bFund=${i};render()">${v}</button>`).join('')}</div>
  <p class="muted qScope">只检验一个问题。用收盘时已知的数据，能否比直接参考历史下跌比例更准确地判断未来五个交易日的下跌风险？</p>
  <div class="grid"><article class="hero" id="bCurrent">${bCurrent()}</article><article id="bEvidence">${bEvidence()}</article></div>
- <div class="two"><article><div class="row"><h2>已看过的历史</h2><span class="tag">${g.tests.filter(Boolean).length} / 4 项</span></div>
+ <article id="b2Panel">${b2Panel()}</article>
+ <div class="two"><article><div class="row"><h2>B1 · 已看过的历史</h2><span class="tag">${g.tests.filter(Boolean).length} / 4 项</span></div>
  <p class="sp">2016 年起共 ${s.n} 段，实际下跌 ${bPercent(s.rate)}。每次只用当时已知的数据训练，每五个交易日判断一次。</p>
  <p class="info">下表为概率误差，越小越好。每次都报 50% 的误差为 0.25000。两只基金都没有跑赢这个基准。</p>
  ${table(['区间','次数','模型','历史比例','对比'],[row('全部',s),...g.parts.map((v,j)=>row(['2016–19','2020–22','2023–26'][j],v)),row('高波动',g.shock)],0)}
@@ -70,8 +71,8 @@ function bPage(){
  <button class="soft sp" onclick="bExport()">导出全部历史判断</button></article>
  <article><div class="row"><h2>基金公告核对</h2><button class="soft" onclick="bReload()">更新核对</button></div>
  <section id="bItems">${bItems()}</section></article></div>
- <article><h2>怎么避免事后改答案？</h2><p class="sp">原始行情、模型版本、时间、概率和模拟计划一起留档。重算与留档不一致就暂停。首期版本 0fc4048，规则先于训练保存在 2a5f076。记录可以导出自留。</p>
- <p class="muted sp">历史只用于研究。两只基金成份重合，后者没有参与拟合。用六项价格特征做逻辑回归，最后训练标签至少早于判断五个交易日。冻结后只用新的交易日验证。每期等五个交易日，不补录没看到的行情。</p>
+ <article><h2>怎么避免事后改答案？</h2><p class="sp">B1 的原始行情、模型版本、时间、概率和模拟计划一起留档。重算与留档不一致就暂停。首期版本 0fc4048，规则先于训练保存在 2a5f076。记录可以导出自留。</p>
+ <p class="muted sp">历史只用于研究。B2 共同拟合两只基金，B1 只用沪深 300 ETF 拟合。以下为 B1 规则。用六项价格特征做逻辑回归，最后训练标签至少早于判断五个交易日。冻结后只用新的交易日验证。每期等五个交易日，不补录没看到的行情。</p>
  <p class="sp">收盘后打开「今日」「风控」或「盲测」可核对数据。定时任务目前暂停。完整性核对不能防止有权限的人同时改写数据和程序。</p>
  <div class="actions sp"><button onclick="go(9)">下行风险检验</button><button onclick="go(7)">查看仓位风险</button><button onclick="go(6)">查看季度模型</button></div></article>`
 }
@@ -79,7 +80,7 @@ function bExport(){
  csv((bFund?'510050':'510300')+'方向检验',[['判断日','到期日','训练标签截至','样本数','下跌概率','历史下跌比例','退回基准','20日年化波动','最大标准分绝对值','实际下跌'],...blindStudy.reports[bFund].rows])
 }
 function bPaint(){
- if(page===8){$('bCurrent').innerHTML=bCurrent();$('bEvidence').innerHTML=bEvidence()}
+ if(page===8){$('bCurrent').innerHTML=bCurrent();$('bEvidence').innerHTML=bEvidence();$('b2Panel').innerHTML=b2Panel()}
 }
 async function bFetch(force=false){
  if(typeof location==='undefined'||typeof fetch!=='function'||bReading||document.hidden||(!force&&Date.now()-bLast<600000))return;
