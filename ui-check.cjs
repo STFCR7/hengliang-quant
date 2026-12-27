@@ -8,9 +8,16 @@ function stub(id){
  if(!els.has(id))els.set(id,{id,clientWidth:314,value:'',textContent:'',innerHTML:'',classList:{toggle(){}},setAttribute(){},showModal(){},close(){},scrollIntoView(){}});
  return els.get(id)
 }
-const deps={console,assert,window:{addEventListener(){},scrollTo(){}},document:{getElementById:stub,querySelectorAll:()=>[0,1,2,3,4,5,6,7,8].map(stub)},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},clearTimeout(){},setTimeout(){}};
+const deps={console,assert,window:{addEventListener(){},scrollTo(){}},document:{getElementById:stub,querySelectorAll:()=>[0,1,2,3,4,5,6,7,8,9].map(stub)},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},clearTimeout(){},setTimeout(){}};
 const test=String.raw`
-assert.equal(nav[7].id,2);assert.equal(nav[4].id,0);assert.equal(nav[6].id,3);assert.equal(nav[8].id,1);
+assert.equal(nav[7].id,3);assert.equal(nav[4].id,0);assert.equal(nav[6].id,4);assert.equal(nav[8].id,2);assert.equal(nav[9].id,1);
+for(tailIndex of [0,1,2,3])for(tailMode of ['base','double','late']){
+ tailMonth=-1;go(9);const h=$('view').innerHTML;
+ assert.doesNotMatch(h,/NaN|undefined|Infinity/);assert.ok(h.includes(money(scenarioStudy[tailIndex].base.risk.end)));
+ assert.ok(h.includes('未通过验收'));assert.ok(h.includes('十月均线'));
+ for(const j of [0,scenarioStudy[tailIndex].roll.length-1]){tailWindowChoose(j);assert.ok($('tailWindow').innerHTML.includes(scenarioStudy[tailIndex].roll[j][0]))}
+}
+tailIndex=0;tailMode='base';tailMonth=-1;go(4);console.log('PASS T1/T2 12 rendered cases and rolling windows');
 for(bFund of [0,1]){
  cnState={state:'verified',entries:[],ledger:{last:'2026-12-25',blind:{version:'B1-20261227',active:{day:'2026-12-25',issued:blindStudy.issued,until:'2027-01-04',values:blindStudy.initial},done:[]}}};
  bNews={books:[0,1].map(()=>({checked:Date.now(),history:[{date:'2026-12-25',seen:Date.now(),id:'AN1234',title:'<script>分红'}]})),state:['saved','saved']};

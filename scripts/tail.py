@@ -92,11 +92,12 @@ def quality(signals):
  indices=(np.random.default_rng(20261227).integers(n,size=(5000,(n+9)//10,1))+np.arange(10))%n
  band=np.quantile(diff[indices.reshape(5000,-1)[:,:n]].mean(axis=1),[.025,.975])
  return dict(n=n,score=rd(err.mean()),naive=rd(ref.mean()),band=list(map(rd,band)),fallback=sum(s[5] for s in signals),events=int(sum(y)),alerts=int(sum(p>=.35)),hit=int(sum((p>=.35)&(y==1))),miss=int(sum((p<.35)&(y==1))),false=int(sum((p>=.35)&(y==0))))
-def run():
+def run(alternate=None):
  a,*others=map(ETF,inputs());fits={a.d[t]:fit(a,t) for t in a.test}
  out=[];audit=[]
  for g in [a]+others:
   h={t:infer(g,t,fits[g.d[t]]) for t in g.test}
+  if alternate:alternate(a,g,h)
   signals=[h[t]+[g.event(t),g.d[g.nxt[t]]] for t in g.test]
   quality1=quality(signals)
   table={};book={}
@@ -118,6 +119,7 @@ def run():
   print(g.code,quality1,passes,phases[0][0],len(roll),sum(r[2]<10000 for r in roll))
   print([(arm,s[arm]['end'],s[arm]['dd'],table['double'][arm]['end']) for arm in arms])
   out.append(dict(code=g.code,signals=signals,quality=quality1,**table,roll=roll,phases=phases,passes=passes));audit.append(book)
+ if alternate:return out,audit
  dump('research/tail-ledger.json',audit)
  dump('research/tail-fit.json',dict(fit=fit(a,len(a.d)-1),sklearn=__version__,source='b0622f5',asof=a.d[-1]))
  dump('client/tail-study.js',out,'const tailStudy=',';')

@@ -65,3 +65,6 @@ function audit(reps,logs,keys){
 audit(reports,require('../research/tail-ledger.json'),['risk','fixed','simple','trend','hold']);
 console.log('PASS T1',signals,'independent event checks',balances,'daily balances with holdings, split, dividends, timing and costs');
 module.exports=audit;
+const extra=vm.runInNewContext(fs.readFileSync('client/scenario-study.js','utf8')+';scenarioStudy');
+audit(extra,require('../research/scenario-ledger.json'),['risk']);
+console.log('PASS T1+T2 total',balances,'balances and',signals,'event labels');
