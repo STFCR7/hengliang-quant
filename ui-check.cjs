@@ -8,10 +8,18 @@ function stub(id){
  if(!els.has(id))els.set(id,{id,clientWidth:314,value:'',textContent:'',innerHTML:'',classList:{toggle(){}},setAttribute(){},showModal(){},close(){},scrollIntoView(){}});
  return els.get(id)
 }
-const deps={console,assert,window:{addEventListener(){},scrollTo(){}},document:{getElementById:stub,querySelectorAll:()=>[0,1,2,3,4,5,6,7,8,9,10].map(stub)},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},clearTimeout(){},setTimeout(){}};
+const deps={console,assert,window:{addEventListener(){},scrollTo(){}},document:{getElementById:stub,querySelectorAll:()=>[0,1,2,3,4,5,6,7,8,9,10,11].map(stub)},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},clearTimeout(){},setTimeout(){}};
 const test=String.raw`
-assert.equal(nav[7].id,4);assert.equal(nav[4].id,0);assert.equal(nav[6].id,5);assert.equal(nav[8].id,3);assert.equal(nav[9].id,2);
-assert.equal(nav[10].id,1);
+assert.equal(nav[7].id,5);assert.equal(nav[4].id,0);assert.equal(nav[6].id,6);assert.equal(nav[8].id,4);assert.equal(nav[9].id,3);
+assert.equal(nav[10].id,2);
+assert.equal(nav[11].id,1);
+for(iSource of ['nbs','sse','lpr']){
+ go(11);assert.doesNotMatch($('view').innerHTML,/NaN|undefined|Infinity/);
+ assert.ok($('view').innerHTML.includes('14.80%'));assert.ok($('view').innerHTML.includes('51.14%'));
+ assert.ok($('view').innerHTML.includes('512490'));assert.ok($('view').innerHTML.includes('仅留档'))
+}
+assert.equal(iSafe('javascript:alert(1)','危险'),'危险');
+go(4);console.log('PASS I1 source tabs, initial risk hypothesis, offline view, link safety');
 for(pGroup of [0,1])for(pMode of Object.keys(pModes)){
  pWindow=0;go(10);const h=$('view').innerHTML;
  assert.doesNotMatch(h,/NaN|undefined|Infinity/);

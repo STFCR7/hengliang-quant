@@ -10,7 +10,7 @@ function parseSina(s,list=codes){
 async function pull(url){
  const ctrl=new AbortController(),tm=setTimeout(()=>ctrl.abort(),7000);
  try{
-  const r=await fetch(url,{headers:url.startsWith('https://api.fund.eastmoney.com/')?{Referer:'https://fund.eastmoney.com/'}:url.startsWith('https://hq.sinajs.cn/list=')?{Referer:'https://finance.sina.com.cn/'}:{},signal:ctrl.signal,redirect:'error'});
+  const r=await fetch(url,{headers:url.startsWith('https://api.fund.eastmoney.com/')?{Referer:'https://fund.eastmoney.com/'}:url.startsWith('https://www.chinamoney.com.cn/ags/ms/')?{Referer:'https://www.chinamoney.com.cn/chinese/bklpr/'}:url.startsWith('https://hq.sinajs.cn/list=')?{Referer:'https://finance.sina.com.cn/'}:{},signal:ctrl.signal,redirect:'error'});
   if(!r.ok)throw Error('HTTP '+r.status);
   return await r.text()
  }finally{clearTimeout(tm)}
@@ -51,6 +51,11 @@ export default {
  async fetch(request,env){
   const path=new URL(request.url).pathname;
   const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'};
+  if(path==='/api/intel'&&['GET','POST'].includes(request.method)){
+   if(request.method==='POST'&&request.headers.get('X-Research')!=='I1')return new Response(null,{status:403,headers});
+   try{return Response.json(await intelJournal(env.BUCKET,request.method==='POST'),{headers})}
+   catch{return Response.json({state:'unavailable'},{status:503,headers})}
+  }
   if(path==='/api/bulletins'&&['GET','POST'].includes(request.method)){
    if(request.method==='POST'&&request.headers.get('X-Research')!=='B1')return new Response(null,{status:403,headers});
    try{return Response.json(await bulletins(env.BUCKET,request.method==='POST'),{headers})}

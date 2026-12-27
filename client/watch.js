@@ -73,9 +73,9 @@ async function refreshMarket(){
 function startWatch(){
  if(typeof location==='undefined')return;
  if(page===4)refreshMarket();
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&page===4)refreshMarket();if(!document.hidden&&page===7)cnRead();if(!document.hidden&&page===8)bReload()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&page===4)refreshMarket();if(!document.hidden&&page===7)cnRead();if(!document.hidden&&page===8)bReload();if(page===11)iTick()});
  setInterval(()=>{
-  if(page===7&&!document.hidden)cnRead();if(page===8&&!document.hidden){cnRead();bFetch()}
+  if(page===11)iTick();if(page===7&&!document.hidden)cnRead();if(page===8&&!document.hidden){cnRead();bFetch()}
   if(page!==4||document.hidden)return;
   const m=marketTime();let valid=false;
   try{verifyFeed(feedRows);valid=true}catch{}

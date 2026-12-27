@@ -1,0 +1,42 @@
+# 衡量 · 个人 A 股量化资产研究系统 — 接手指南（V25）
+更新：2026-12-27（北京时间）。只读本文件与 PROGRESS.md 即可继续，**不要加载整段旧对话**。
+
+## 1. 恢复项目与限制
+- 同一用户 ChatGPT 私有 Sites 项目名「A股练习本」，project_id: appgprj_6b2febf65ef88191be445917cbe8e5d7 。
+- 线上：https://market-notes-27zx8.idealstarfish17.chatgpt.site/#intel ，组合检验 /#portfolio ，盲测 /#blind 。必须保持本人可访问、无外部访客，保留原 Site、R2 数据与既有修改。不要另建、删除或公开。
+- Git 源码保存在该 Site 的私有源仓库。当前工作区可能清理；原 checkout /workspace/scratch/7c764ebb2341/market-lab-j27/.sites-checkout 。旧路径 /workspace/sites/market-lab-j27 也曾使用。先 get_site 查最新版本及权限，再通过 Sites 的 create_source_repository_write_credential 及 site-workflow.mjs 打开原库（凭据仅通过隐藏 stdin，别写文档或打印）。返回 checkout_path 后检查 git status -sb、git log -1、HANDOFF.md、PROGRESS.md、node check.cjs。若图标或工作区消失，以原私有源仓库为准。
+- 用户是零基础、目标改善风险调整后和扣费后长期表现。仍未证实稳定盈利。只用虚拟 10000 RMB；不连接券商、真实账户或下单，不使用真实凭据、不付费。旧工作流全部冻结，自动化已暂停（无新授权不得开启）。不能伪造未来行情或成交。保留失败模型和原始证据。
+
+## 2. 当前可用功能及研究结论
+- V1~V10 月度六种理论回放、整数手数、真实未复权日线历史执行估算、组合压力与学习/复盘、D1/L1 前瞻；月度理论不是可成交。五只ETF长历史中黄金、国债有限，小本金买不起国债整手。
+- Q2 (research/Q2.md)：8因子、岭回归+随机森林扩展拟合，原组与跨基金组共享宏观时期，2022~2026/12/25，整体未过。不要事后选择森林为主策略。
+- CN1 (research/CN1.md)：沪深300/上证50双源价格3395日，波动控制历史略有效但大回撤、亏损窗口多。B1 五日下跌概率不及简单基准，持续盲测。B1 首期截至12/25收盘、2027-01-04收盘结算。T1/T2 下行风险模型失败，保留。
+- P1 (research/PORT1.md)：V22 0b076d2 先冻结、V23 1768f19394511648efc383b59a9a8de450ad804e 上线。8ETF两组，趋势、波动协方差、分散、现金结合；2022-01-04~2026-12-25 各1万元融合期末12240.66、11380.60元，回撤-11.36%、-15.80%；验收6/9、8/9，去黄金B亏3.46%，2026两组新投均亏。77,248逐日记录、1064订单等独立复核、20次未来扰动测试通过。首份未来20交易日风险预测A 10.09%、B 13.71%（年化波动，不是收益）。A由D1收盘留档评分，B尚缺独立双源前瞻通道。
+- 新 I1：V24 6c9fd6ed54b95192bbf0a59c51402f8f15926e6a 预登记。V25新增 /#intel 与 /api/intel。直接从官方网页/公开数据接口捕获统计局15条首页候选标题、上交所15条候选标题、中国货币网12期LPR；2期统计局工业利润正文、2期LPR官方公告核对，另核实SSE基金代码512490主做市案例（不在账户）。首见时刻、原始响应SHA256、公开日、修订与列表缺口分开。标题不是确认事件。源站不同不等于独立事实。同一宏观报告期不重复计分。
+- I1 现只对统计局同年相邻累计月工业利润同比差做预登记微调：14.8 vs 16.0，减速1.2个百分点，下跌概率相对B1固定+5个百分点（具体规则见 INTEL1.md）。首期真实签发北京时间2026-12-27 16:15:03，输入截至12/25、2027-01-04满五日。沪深300 46.1398→51.1398%；上证50 52.7904→57.7904%。未经校准，不是建议，未获任何到期数据、没有拟合信息权重；24个真实非重叠事件才考虑拟合，之后留至少28个新的事件评估。用户需要长期可靠而不是美化回测。不要事后改首份预测或历史日期。
+- I1 本轮执行器直接获取3渠道成功。生产 worker 再刷新需实际核验，失败必须留旧快照。开情报页与可见期间每10分钟检查，也可手动更新；关闭页面不运行，不启用旧定时任务。尚未覆盖个股财报、资金流、全部新闻及证券实体匹配。正文仅支持有限标题格式，遇不认识的格式暂停。
+
+## 3. 源码、数据和运行
+- 静态界面 client/index.html、app.js、style.css、各 *-view.js。由 node scripts/embed.cjs 将 client 与 worker 源合并为 worker/index.js（忽略生成物）；bash scripts/build.sh；node scripts/validate-artifact.mjs；生成 Cloudflare Worker ESM dist/server/index.js，.openai/hosting.json 保留 project_id / BUCKET。
+- research/*.md 是各次预登记协议；market.json、transfer.json、cn.json、sector.json 是原始价格及公司行动，来源见 PROGRESS.md 与 scripts/history.py/transfer.py/cn-data.py/sector.py（腾讯/新浪/天天基金；历史数据截止 2026-12-25）。留存全部回测产物和失败结果。前复权、历史缺日和512880复权受限，真实盘口、税和成交不可完全还原。各实验研究账与前瞻账号隔离。
+- I1 worker/intel-core.js 解析/合并/冻结/评分，worker/intel.js R2 条件写入，client/intel-view.js 中文界面，research/intel-seed.json 原始证据事实与首期预测锁定；client/intel-seed.js 是显示镜像。scripts/intel-seed.cjs 仅用于第一次从真实HTTP缓存写种子，已写后不得再执行覆盖。/tmp/intel-*.html 是临时页面，不保证保留；种子有URL、首见时间和摘要哈希，后续须另存合法可核验来源。scripts/intel-check.mjs 内存合成单测，永不写线上。
+- 真实 R2 日志键：research/d1-20261227.json，research/cn1-20261227.json，research/etf-notices-20261227.json，research/intel-I1-20261227.json。旧账户日志不能被重建或覆盖；审计重放与首预报不相等就停止。R2 数据与源版本分离；使用正常页面导出功能备份，不擅自导入假历史。
+- 真实前瞻接口 GET /api/observe、/api/cn、/api/portfolio、/api/bulletins、/api/intel 。GET 查询不写入；POST /api/observe X-Research:D1、/api/cn CN1、/api/bulletins B1、/api/intel I1，仅服务器核查行情/来源，不接受用户提交报价。/api/portfolio 只读。/api/market 之前HTTP503（上游501），不隐瞒。
+
+## 4. 回归与发布
+在根目录依次运行（Python建模依赖numpy/scikit-learn，历史原始数据已存，无需每次下载）：
+- node check.cjs；python3 verify.py；node daily-check.cjs；node forward-check.cjs
+- node scripts/check-q2.cjs；python3 scripts/check-long.py；node scripts/check-cn.cjs；OPENBLAS_NUM_THREADS=1 python3 scripts/check-blind.py
+- node scripts/check-tail.cjs；OPENBLAS_NUM_THREADS=1 python3 scripts/check-scenario.py；OPENBLAS_NUM_THREADS=1 python3 scripts/check-portfolio.py
+- node scripts/embed.cjs；node ui-check.cjs；node service-check.mjs；node scripts/cn-service.mjs；node scripts/news-check.mjs；node scripts/portfolio-forward-check.mjs；node scripts/intel-check.mjs
+- bash scripts/build.sh；node scripts/validate-artifact.mjs
+V25全套通过，I1测试覆盖来源校验、重复与修订、未来日期、冲突、缺口、先预测后评分、假未来输入、已锁定预测篡改。合成未来只在内存中，线上尚无分数。浏览器预览核对情报与利率切换；未真机及盘中验收。
+先登记新策略规则、基准及评价门槛，保存独立版本，再运行。记录代码/日期/数据来源/假设/失败/测试/结论和下一步至 PROGRESS.md，更新本文件。按 Sites 源 helper 打包，保存并私有发布；核对最新版本、owner-only、auto暂停、实际 API 状态。不把回测历史当新盲测。
+
+## 5. 接下来优先级
+1. 真正持续的双源行情：生产端访问故障优先诊断。已在执行器成功获取公开数据，不能假设生产端也可访问；如用备用免费公开数据先核对交易日、开收盘、价格精度/复权、分红拆并及原始保存，缺日暂停，不偷偷填历史前瞻。优先完成B组四只ETF的独立记录。
+2. 信息源：接入证监会、深交所、巨潮资讯官方披露；建立公告正文、证券代码/行业对应、首次见到/发布时间/生效日期、已知预期、事件归并与修订、信息可信度和反证。对媒体转发或传闻不自动预测，不把权威来源等同收益。扩展到宏观PMI/通胀/货币和行业数据；测试公开数据可实际获取。注意付费、权限及使用条款。
+3. 对有真实可用时点的消息构建独立事件研究，与价格/仓位/低频简单基准比较。不要强行凑历史新闻样本；先积累 I1 真实结果再训练。考虑市场预期与实际差、交易成本、小本金整手、行业重叠、数据异常、风险预算和时间隔离。
+4. 聚焦真实未来数据，足够长的验证与独立阶段之后才考虑模型升级；不要只堆复杂模型、重复搜索旧数据最优。只要历史标准未过，不升级主账户。
+5. 用户额度有限，单轮只做一个重要可验证阶段。每阶段先保存复现状态，再更新交接文件；新窗口一句“读取交接文件，恢复原 Sites 项目后继续开发”即可。
+
