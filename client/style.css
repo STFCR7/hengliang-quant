@@ -11,3 +11,6 @@
 @media(max-width:750px){nav button{padding:9px 0}.qSelect{font-size:.875rem}.qSwitch{width:100%}.qSwitch button{flex:1}.qScope{line-height:1.7}#qBody .stats b{font-size:.94rem}#qBody .grid .hero{gap:6px}.qModes button{font-size:.88rem}}
 #cnHeat button[aria-pressed=true]{outline:2px solid #102d35;outline-offset:1px}#cnSlice{min-height:96px;background:#f2f7f6;border-radius:12px;padding:10px 12px;font-size:.94rem}#cnSlice .row{flex-wrap:wrap;gap:2px}
 @media(max-width:750px){.cnSwitch button{font-size:.87rem;padding:10px 1px}#cnHeat button{height:22px}nav{gap:1px}nav button{white-space:nowrap}#cnSlice .row{font-size:.9rem}}
+.bNotice{overflow-wrap:anywhere}.bNotice summary{line-height:1.6}.bNotice small{color:#476567}.bTrack{height:8px;background:#ffffff25;border-radius:10px;overflow:hidden;margin:17px 0}.bTrack i{display:block;height:100%;background:#80edca}#bCurrent summary,#bCurrent .soft{color:#adebd9}#bCurrent details{border-color:#ffffff35}#bCurrent .soft{background:#ffffff18}#bCurrent td,#bCurrent th{background:#133a41;color:white}#bCurrent .scroll{max-width:100%}
+@media(max-width:900px) and (min-width:751px){nav button{padding:7px 4px}}
+@media(max-width:380px){nav{overflow-x:auto;gap:3px}nav button{font-size:.82rem;min-width:29px}}

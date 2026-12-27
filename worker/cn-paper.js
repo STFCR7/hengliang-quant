@@ -23,7 +23,8 @@ function cnVerify(row,preview=false){
   }
  }
 }
-function cnReplay(entries){
+function cnReplay(entries,newest=null){
+ const blind=blindInitial();
  let prior=cnFit.date,prices=cnFit.last,history=cnFit.series.map(a=>a.slice()),timeline=[];
  const legs=cnList.map(()=>['model','fixed','hold','naive'].map(method=>({method,cash:1000000,q:0,nav:1000000,fees:0,pending:null,started:false})));
  let reason=null;
@@ -58,9 +59,11 @@ function cnReplay(entries){
    });
    output.push({forecast,accounts})
   }
+  const event=blindStep(blind,history,row);
+  blindSeal(row,{version:blind.version,day:row.day,savedAt:row.savedAt,output,event,active:blind.active},row===newest);
   timeline.push({day:row.day,next,output});prices=row.first.map(v=>v.price);prior=row.day
  }
- return {reason,timeline,last:prior}
+ return {reason,timeline,last:prior,blind}
 }
 async function cnClose(day){
  const [t,s]=await Promise.all([pull('https://qt.gtimg.cn/q='+cnList.join(',')),pull('https://hq.sinajs.cn/list='+cnList.join(','))]);
@@ -85,7 +88,7 @@ async function cnJournal(bucket,write){
     row=await cnClose(m.close);
     cnVerify(row)
    }catch{return {state:'dual',ledger,entries}}
-   entries.push(row);ledger=cnReplay(entries);
+   entries.push(row);ledger=cnReplay(entries,row);
    const ok=await bucket.put(cnKey,JSON.stringify(entries),{onlyIf:item?{etagMatches:item.etag}:{etagDoesNotMatch:'*'},httpMetadata:{contentType:'application/json'}});
    if(!ok)throw Error('retry');
    state=ledger.reason||'recorded'

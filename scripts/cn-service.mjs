@@ -47,6 +47,17 @@ for(const d of ['2026-12-28','2026-12-29','2026-12-30','2026-12-31','2027-01-04'
  }
  prior=r.entries.at(-1).first.map(a=>a.price)
 }
+const audited=(await send()).ledger.blind;
+assert.equal(audited.done.length,1);assert.equal(audited.done[0].day,'2026-12-25');
+assert.equal(audited.done[0].until,'2027-01-04');
+assert.equal(audited.done[0].result[0][0],0);
+assert.equal(audited.done[0].result[0][1],audited.done[0].values[0][0]**2);
+assert.equal(audited.active.day,'2027-01-04');
+const original=structuredClone(store);
+for(const tamper of [s=>delete s[1].seal,s=>s[0].seal.active.values[0][0]=.99,s=>s[3].seal.output[0].accounts[0].pending=0,s=>s[4].seal.event.result[1][0]=1]){
+ tamper(store);assert.equal((await call('GET')).status,503);store=structuredClone(original)
+}
+console.log('PASS B1 score after 5 sessions, no rescoring, corrupt forecast/decision/label rejected');
 time('2027-01-05');problem='action';assert.equal((await send()).state,'action');assert.equal((await send()).ledger.timeline.length,5);
 store[1].second[0].price+=.01;assert.equal((await call('GET')).status,503);
 console.log('PASS CN1 frozen inference, isolated journal, 2x4 accounts, missing day, stale close, price conflict, intraday, duplicate, month end, next open, action and corrupted archive (synthetic only)');

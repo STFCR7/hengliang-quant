@@ -15,4 +15,4 @@ cnFit.series=cnFit.last.map((_,i)=>{
  }
  return series
 });
-fs.writeFileSync('worker/index.js',[assets['calendar.js'],'const assets='+JSON.stringify(assets)+';',paper,'const qFit='+read('research/q2-weights.json').trim()+';',read('worker/qforward.js'),read('worker/archive.js'),'const cnFit='+JSON.stringify(cnFit)+';',read('worker/cn-paper.js'),read('worker/service.js')].join('\n'));
+fs.writeFileSync('worker/index.js',[assets['calendar.js'],'const assets='+JSON.stringify(assets)+';',paper,'const qFit='+read('research/q2-weights.json').trim()+';',read('worker/qforward.js'),read('worker/archive.js'),'const cnFit='+JSON.stringify(cnFit)+';','const blindFit='+read('research/blind-fit.json').trim()+';',read('worker/blind.js'),read('worker/cn-paper.js'),'const bulletinsSeed='+read('research/bulletins-20261227.json').trim()+';',read('worker/bulletins.js'),read('worker/service.js')].join('\n'));

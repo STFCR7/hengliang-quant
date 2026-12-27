@@ -8,9 +8,16 @@ function stub(id){
  if(!els.has(id))els.set(id,{id,clientWidth:314,value:'',textContent:'',innerHTML:'',classList:{toggle(){}},setAttribute(){},showModal(){},close(){},scrollIntoView(){}});
  return els.get(id)
 }
-const deps={console,assert,window:{addEventListener(){},scrollTo(){}},document:{getElementById:stub,querySelectorAll:()=>[0,1,2,3,4,5,6,7].map(stub)},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},clearTimeout(){},setTimeout(){}};
+const deps={console,assert,window:{addEventListener(){},scrollTo(){}},document:{getElementById:stub,querySelectorAll:()=>[0,1,2,3,4,5,6,7,8].map(stub)},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},clearTimeout(){},setTimeout(){}};
 const test=String.raw`
-assert.equal(nav[7].id,1);assert.equal(nav[4].id,0);assert.equal(nav[6].id,2);
+assert.equal(nav[7].id,2);assert.equal(nav[4].id,0);assert.equal(nav[6].id,3);assert.equal(nav[8].id,1);
+for(bFund of [0,1]){
+ cnState={state:'verified',entries:[],ledger:{last:'2026-12-25',blind:{version:'B1-20261227',active:{day:'2026-12-25',issued:blindStudy.issued,until:'2027-01-04',values:blindStudy.initial},done:[]}}};
+ bNews={books:[0,1].map(()=>({checked:Date.now(),history:[{date:'2026-12-25',seen:Date.now(),id:'AN1234',title:'<script>分红'}]})),state:['saved','saved']};
+ go(8);const html=$('view').innerHTML;assert.doesNotMatch(html,/NaN|undefined|Infinity|<script>/);assert.ok(html.includes('&lt;script&gt;分红'));assert.ok(html.includes(bFund?'0.25250':'0.25142'));assert.ok(html.includes('2027-01-04'));
+ for(const state of ['gap','action','error','dual']){cnState.state=state;assert.doesNotMatch(bCurrent(),/下跌概率/)}
+}
+bFund=0;cnState=null;bNews=null;go(4);console.log('PASS blind forecast, disclosure safety, two reports and routing');
 for(cnIndex of [0,1])for(cnMode of ['base','sina','double','late']){
  cnMonth=-1;go(7);let view=$('view').innerHTML;
  assert.doesNotMatch(view,/undefined|NaN|Infinity/);assert.match(view,/2021-11-01 至 2022-10-31/);

@@ -87,7 +87,7 @@ async function cnRead(force=false){
  if(cnLoading||typeof fetch!=='function'||typeof location==='undefined'||document.hidden)return;
  const clock=marketTime(),post=!!clock.close&&clock.close>'2026-12-25'&&!clock.watching&&!(clock.date===clock.next&&clock.m>=555);
  if(!force&&cnAt&&Date.now()-cnAt<180000&&clock.close===cnState?.ledger?.last)return;
- cnLoading=true;
+ cnLoading=true;bPaint();
  if(page===7)$('cnLive').innerHTML=cnNow();
  try{
   const res=await fetch('/api/cn',{method:post?'POST':'GET',headers:{'X-Research':'CN1'},cache:'no-store',signal:AbortSignal.timeout(16000)});
@@ -95,6 +95,6 @@ async function cnRead(force=false){
   const r=await res.json();
   if(!Array.isArray(r.entries)||!Array.isArray(r.ledger.timeline)||r.entries.length<r.ledger.timeline.length)throw Error();
   cnState=r;cnAt=Date.now()
- }catch{cnState={state:'error'}}finally{cnLoading=false}
+ }catch{cnState={state:'error'}}finally{cnLoading=false;bPaint()}
  if(page===7)$('cnLive').innerHTML=cnNow()
 }
