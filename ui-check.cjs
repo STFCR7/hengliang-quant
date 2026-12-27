@@ -8,7 +8,7 @@ function stub(id){
  if(!els.has(id))els.set(id,{id,clientWidth:314,value:'',textContent:'',innerHTML:'',classList:{toggle(){}},setAttribute(){},showModal(){},close(){},scrollIntoView(){}});
  return els.get(id)
 }
-const deps={console,assert,window:{addEventListener(){},scrollTo(){}},document:{getElementById:stub,querySelectorAll:()=>[0,1,2,3,4].map(stub)},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},clearTimeout(){},setTimeout(){}};
+const deps={console,assert,window:{addEventListener(){},scrollTo(){}},document:{getElementById:stub,querySelectorAll:()=>[0,1,2,3,4,5].map(stub)},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},clearTimeout(){},setTimeout(){}};
 const test=String.raw`
 assert.match($('view').innerHTML,/9,398.88/);assert.match($('view').innerHTML,/暂停新判断/);go(0);
 assert.ok($('view').innerHTML.includes('13,411.40'));
@@ -35,6 +35,15 @@ for(const v of [3,6,9]){
  }
 }
 resetParams();
+nav[5].onclick();assert.equal(page,5);
+for(let z=0;z<5;z++){
+ activeStudy=z;render();readWindow(0);readWindow(68);
+ assert.match($('view').innerHTML,/longPlot/);
+ assert.doesNotMatch($('view').innerHTML,/NaN|undefined|Infinity/);
+ for(let y=-1;y<7;y++){studyYear=y;assert.doesNotMatch(compareTable(),/undefined|NaN|Infinity/)}
+}
+assert.equal(study.rolling.length,69);
+console.log('PASS 5 long-run charts, all 40 period tables, 69 rolling windows');
 console.log('PASS 24 page/strategy combinations, settings, start years, note round-trip, HTML escaping, chart markup and paper budget');
 `;
 vm.runInNewContext(src+'\n'+test,deps);
