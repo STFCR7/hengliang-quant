@@ -158,3 +158,7 @@ OPENBLAS_NUM_THREADS=1 python3 scripts/blind.py 二次运行权重和报告完�
 
 ## 阶段 19 · 2026-12-27 · 论文对照与下行实验登记
 从已上线 V18 88a1d3f 恢复，node check.cjs 通过。复核 B1 低概率组偏乐观。research/TAIL1.md 已在训练前固定目标、标的、基准及验收。先行采集脚本 scripts/sector.py 从腾讯、新浪及天天基金获取行业 ETF 公开数据，临时缓存独立于历史记录。未读取其绩效。借鉴上下行波动分解、十个月均线并保留扣费及迟一日检验。下一步核查价格、停牌与基金公告后才做计算。
+
+## 阶段 20 · 2026-12-27 · T1 与公开均线比较
+V19 b0622f5 方案。python3 scripts/sector.py /tmp/sect 取腾讯日线、前复权、新浪日线、天天基金分红拆分。research/sector.json 留下 159928 从 2013-09-16 起 3227 日、512010 从 2021-06-28 起 1335 日。两家开收盘按保留区间逐一一致。医药 2017-01-12、2021-06-25 缺腾讯报价，后一日涉及拆分，剔除更早部分，未填停牌价。消费 2021-06-24 收盘后一拆四，次日持仓乘四。公告见 https://www.99fund.com/cgi-bin/news/Article?articleId=12680293&function=print 和 https://www.cgbchina.com.cn/noticeNewDetail.gsp?id=2376911 。
+OPENBLAS_NUM_THREADS=1 python3 scripts/tail.py 输出 client/tail-study.js、research/tail-ledger.json、research/tail-fit.json。node scripts/check-tail.cjs 用元和原始行情独立核对 449 个事件标签与 45385 条余额、分红拆分和费用。2016-01 至 2026-11，医药从 2022-04 起。真实发生 31、30、36、19 次，T1 仅命中 0、1、0、0 次，排序 AUC 0.505、0.518、0.564、0.424。35% 门槛漏报严重，排序也弱。未通过。十月均线在沪深300 全期 13155.17 元，2023 起重开反而只剩 9063.90 元。所有结果保留。冻结 T2 方案 research/TAIL2.md，借鉴文献做情景模拟对照，承认已见测试集。
