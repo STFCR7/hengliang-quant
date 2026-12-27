@@ -18,3 +18,5 @@
 @media(max-width:1040px) and (min-width:751px){nav{gap:1px;overflow:auto}nav button{flex-shrink:0;padding:6px 4px;white-space:nowrap}}
 @media(max-width:750px){nav{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}nav button{font-size:.9rem;padding:7px 2px}.tailFund button{font-size:.85rem}.tailFund small{font-size:.73rem}}
 @media(max-width:380px){nav button{font-size:.85rem}}
+
+@media(max-width:750px){nav{grid-template-columns:repeat(4,1fr)}#pHeat button{height:25px}}

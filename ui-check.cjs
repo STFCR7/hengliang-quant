@@ -8,9 +8,17 @@ function stub(id){
  if(!els.has(id))els.set(id,{id,clientWidth:314,value:'',textContent:'',innerHTML:'',classList:{toggle(){}},setAttribute(){},showModal(){},close(){},scrollIntoView(){}});
  return els.get(id)
 }
-const deps={console,assert,window:{addEventListener(){},scrollTo(){}},document:{getElementById:stub,querySelectorAll:()=>[0,1,2,3,4,5,6,7,8,9].map(stub)},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},clearTimeout(){},setTimeout(){}};
+const deps={console,assert,window:{addEventListener(){},scrollTo(){}},document:{getElementById:stub,querySelectorAll:()=>[0,1,2,3,4,5,6,7,8,9,10].map(stub)},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},clearTimeout(){},setTimeout(){}};
 const test=String.raw`
-assert.equal(nav[7].id,3);assert.equal(nav[4].id,0);assert.equal(nav[6].id,4);assert.equal(nav[8].id,2);assert.equal(nav[9].id,1);
+assert.equal(nav[7].id,4);assert.equal(nav[4].id,0);assert.equal(nav[6].id,5);assert.equal(nav[8].id,3);assert.equal(nav[9].id,2);
+assert.equal(nav[10].id,1);
+for(pGroup of [0,1])for(pMode of Object.keys(pModes)){
+ pWindow=0;go(10);const h=$('view').innerHTML;
+ assert.doesNotMatch(h,/NaN|undefined|Infinity/);
+ assert.ok(h.includes('未通过验收'));assert.ok(h.includes(money(portfolioStudy[pGroup].base.blend.end)));
+ for(const i of [0,47]){pWindow=i;assert.ok(pWindowInfo().includes(portfolioStudy[pGroup].windows[i][0]))}
+}
+pGroup=0;pMode='base';pWindow=0;go(4);console.log('PASS P1 eight cases, 48 windows, navigation');
 for(tailIndex of [0,1,2,3])for(tailMode of ['base','double','late']){
  tailMonth=-1;go(9);const h=$('view').innerHTML;
  assert.doesNotMatch(h,/NaN|undefined|Infinity/);assert.ok(h.includes(money(scenarioStudy[tailIndex].base.risk.end)));

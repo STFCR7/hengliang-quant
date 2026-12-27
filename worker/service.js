@@ -61,6 +61,10 @@ export default {
    try{return Response.json(await cnJournal(env.BUCKET,request.method==='POST'),{headers})}
    catch{return Response.json({state:'unavailable'},{status:503,headers})}
   }
+  if(path==='/api/portfolio'&&request.method==='GET'){
+   try{return Response.json(pScore((await journal(env?.BUCKET,false)).records),{headers})}
+   catch{return Response.json({state:'unavailable'},{status:503,headers})}
+  }
   if(path==='/api/observe'&&['GET','POST'].includes(request.method)){
    if(request.method==='POST'&&request.headers.get('X-Research')!=='D1')return new Response(null,{status:403,headers});
    try{return Response.json(await journal(env?.BUCKET,request.method==='POST'),{headers})}
