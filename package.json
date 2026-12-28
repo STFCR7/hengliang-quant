@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/embed.cjs && bash scripts/build.sh",
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/check-web.mjs",
     "validate": "node scripts/validate-artifact.mjs",
     "dev": "node scripts/embed.cjs && node scripts/dev.mjs"
   }

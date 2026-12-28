@@ -40,7 +40,7 @@ async function pFetch(){
 }
 function portfolioPage(){
  const g=portfolioStudy[pGroup],a=g.base.blend,e=g.base.equal,s=g[pMode],q=g.quality,all=portfolioStudy.every(r=>r.gate.every(Boolean));
- return `${p3Panel()}<h2>含黄金组合 · P1 与 P2</h2><div class="qSwitch">${['原基金组 A','跨基金组 B'].map((n,i)=>`<button class="choice ${i===pGroup?'active':''}" aria-pressed="${i===pGroup}" onclick="pSelect(${i})">${n}</button>`).join('')}</div>
+ return `${p4Panel()}${p3Panel()}<h2>含黄金组合 · P1 与 P2</h2><div class="qSwitch">${['原基金组 A','跨基金组 B'].map((n,i)=>`<button class="choice ${i===pGroup?'active':''}" aria-pressed="${i===pGroup}" onclick="pSelect(${i})">${n}</button>`).join('')}</div>
  <p class="qScope muted">${qAssets[pGroup].map((n,i)=>n+' '+g.codes[i].slice(2)).join(' · ')}<br>历史区间 ${g.fromDay} 至 ${g.asOf}。每组独立 1 万元虚拟资金。两组历史都已看过，非盲测。</p>
  <div class="grid"><article class="hero"><small>P1 融合模型 · 历史期末资产</small><div class="big">${money(a.end)}</div><p>相对月度等权 ${a.end>=e.end?'多':'少'} ${money(Math.abs(a.end-e.end))}</p>${pPlot(g)}
  <div class="stats"><div><small>最大回撤</small><b>${pc(a.dd)}</b></div><div><small>佣金与滑点</small><b>${money(a.cost)}</b></div><div><small>平均仓位</small><b>${fmt(a.exposure*100,1)}%</b></div></div>

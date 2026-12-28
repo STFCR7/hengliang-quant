@@ -45,6 +45,14 @@ for (const group of Object.keys(p3Study)) for(const mode of Object.keys(p3Modes)
  assert.ok(h.includes(p3Study[group].cases[mode].p3.loss+'/'+p3Study[group].count));
  assert.ok(h.includes(group==='C'?'2017-06':'2024-09'));
 }
+for(const group of Object.keys(p4Study))for(const mode of Object.keys(p3Modes)){
+ p4Select(group,mode);
+ const h=$('p4Results').innerHTML;
+ assert.doesNotMatch(h,/NaN|undefined|Infinity/);
+ assert.ok(h.includes(money(p4Study[group].cases[mode].lw.full.net)));
+ assert.ok(h.includes(p4Study[group].cases[mode].lw.loss+'/'+p4Study[group].count));
+}
+p4Select('D','base');console.log('PASS P4 all 20 combinations');
 p3Select('A','base');console.log('PASS P3 all 15 combinations and historical diagnostics');
 p2Mode='base';console.log('PASS P2 both groups and 6 stress cases');
 pGroup=0;pMode='base';pWindow=0;go(4);console.log('PASS P1 eight cases, 48 windows, navigation');

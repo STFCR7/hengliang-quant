@@ -16,14 +16,14 @@ def load(g):
     return json.loads(Path('research/'+GROUPS[g][0]+'.json').read_text(encoding='utf8'))
 
 def equities(g,raw):
-    _,n,first,end,_=GROUPS[g]
+    _,n,first,end,_=GROUPS[g] if g!='D' else ('p4-data',3,'2022-01','2026-12-25',48)
     rows=[r for r in raw['rows'] if r[0]<=end]
     days=[r[0] for r in rows]
     if days!=sorted(set(days)) or days[-1]!=end:raise ValueError('dates')
     # Only the whitelisted assets reach the calculation. Four slots for P1 execution.
     codes=raw['codes'][:n]
     if [s[2:] for s in codes]!={'A':['510350','510500','515300'],
-        'B':['510050','159915','512880'],'C':['510300','510050']}[g]:raise ValueError('codes')
+        'B':['510050','159915','512880'],'C':['510300','510050'],'D':['512800','512660','512690']}[g]:raise ValueError('codes')
     op,close=[np.array([r[k][:n]+[1.]*(4-n) for r in rows],float) for k in (1,2)]
     if not all(np.isfinite(a).all() and a.min()>0 for a in (op,close)):raise ValueError('prices')
     v=np.zeros_like(close);sf=np.ones_like(close);div={};split={}
